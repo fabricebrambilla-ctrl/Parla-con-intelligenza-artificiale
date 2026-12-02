@@ -39,6 +39,10 @@ function staff(req,res,o,rows){
   for(const r of rows){const d=new Date(r.created_at);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);const week=d.toISOString().slice(0,10),g=weeks.get(week)||{n:0,users:new Set(),sent:0};g.n++;g.users.add(r.session_id);if(['message','signup'].includes(r.kind))g.sent++;weeks.set(week,g);}
   return res.send(page(o.name+' staff','<p>'+esc(notice(o))+'</p>'+table('Weekly overview',['Week starting (UTC)','Questions','Users (anonymous sessions)','Messages sent'],[...weeks].map(([k,g])=>[k,g.n,g.users.size,g.sent]))+'<form><label>Search questions and answers <input name="q" value="'+esc(q)+'"></label><button>Search</button></form><a href="?csv=1&amp;q='+encodeURIComponent(q)+'">Export CSV</a>'+table('All questions',cols,filtered.map(values))+table('Could not answer',cols,rows.filter(r=>r.unknown).map(values))+table('Messages sent',cols,rows.filter(r=>['message','signup'].includes(r.kind)).map(values))+table('Event sign-ups',cols,rows.filter(r=>r.kind==='signup').map(values))+table('Knowledge files',['File','Last updated'],o.files.map(f=>[f.name,f.date]))));
 }
+function reportFailure(stage,err){
+  const code=typeof err?.code==='string' && /^[A-Z0-9_]{2,32}$/.test(err.code)?err.code:'unavailable';
+  console.error('[organization] '+stage+' '+code);
+}
 function install(app,{render,answer,store=storage(orgs),send=resend}){
   const sessions=new Map();
   setInterval(()=>{for(const [k,s] of sessions)if(!s.busy&&s.expires<Date.now())sessions.delete(k);},60000).unref();
@@ -56,6 +60,11 @@ function install(app,{render,answer,store=storage(orgs),send=resend}){
         res.cookie(cookieName,req.orgVisitor+'.'+sign(req.orgVisitor),{httpOnly:true,sameSite:'strict',secure:req.secure||process.env.NODE_ENV==='production',path:'/api/org/'+o.slug+'/chat',maxAge:86400000});
       }
       next();
+    });
+    app.get('/api/org/'+o.slug+'/status',async(req,res)=>{
+      res.set('Cache-Control','no-store');
+      try{await store.available();res.json({ok:true});}
+      catch(err){reportFailure('storage',err);res.status(503).json({error:'organization_unavailable'});}
     });
     app.get('/'+o.slug,(req,res)=>render(req,res,o));
     app.get('/'+o.slug+'/privacy',(req,res)=>res.send(page(o.name+' privacy','<p>'+esc(notice(o))+'</p><p>Records include time, a random session ID, unanswered questions and messages sent. Confirmed contact requests go to staff by email. Remembered member details stay on your device. Deleting a device profile does not delete staff records. The retention period applies to the app database. Staff mailboxes are separate.</p><a href="/privacy">General service privacy notice</a>')));
@@ -80,17 +89,20 @@ function install(app,{render,answer,store=storage(orgs),send=resend}){
       const key=o.slug+':'+sid,s=sessions.get(key)||{draft:{}};if(s.busy)return res.sendStatus(409);
       s.busy=true;s.expires=Date.now()+30*60000;sessions.set(key,s);
       res.set('Cache-Control','no-store');
+      let stage='storage';
       try{
         await store.available();
+        stage='answer';
         const result=await turn(o,s,latest.content.trim(),state||{},{
           answer:()=>answer(o,req.body),
           send:(d,reply)=>dispatch(d,reply,o,{override:process.env.ORG_EMAIL_OVERRIDE,send:async b=>{
             if(!await takeOrgEmail(o.slug,req.orgVisitor||sid,req))throw Error('Message limit');await send(b,crypto.randomUUID());
           }})
         });
+        stage='record';
         if(!['read_details','forget_all','save_details','delete_detail'].includes(result.deviceTool?.name))await store.append(o,sid,latest.content,result);
         res.json({type:'reply',lang:o.defaultLanguage,...result});
-      }catch{res.status(503).json({type:'error',error:'Organization service unavailable'});}finally{s.busy=false;}
+      }catch(err){reportFailure(stage,err);res.status(503).json({type:'error',error:stage==='answer'?'organization_answer_unavailable':'organization_unavailable'});}finally{s.busy=false;}
     });
   }
   app.get('/:slug',(req,res,next)=>/^[a-z][a-z0-9-]*$/.test(req.params.slug)&&!reserved.has(req.params.slug)?res.redirect('/'):next());

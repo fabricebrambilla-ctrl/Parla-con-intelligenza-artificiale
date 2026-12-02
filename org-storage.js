@@ -5,7 +5,7 @@ async function purge(db,slug,days){
 function storage(organizations){
   let pool,ready;
   async function db(){
-    if(!process.env.ORG_DATABASE_URL)throw Error('Organization database unavailable');
+    if(!process.env.ORG_DATABASE_URL){const e=Error('Organization database unavailable');e.code='ORG_DATABASE_MISSING';throw e;}
     if(!pool){
       const {Pool}=require('pg');
       pool=new Pool({connectionString:process.env.ORG_DATABASE_URL,max:3,connectionTimeoutMillis:5000});

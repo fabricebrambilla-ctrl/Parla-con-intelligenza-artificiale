@@ -863,6 +863,18 @@
   }
 };
 
+  // Organization-only outage message, in the current interface language.
+  S["en"].errOrganization = "This organization's service is temporarily unavailable. Please try again later. The regular Talk with AI page is still available.";
+  S["it"].errOrganization = "Il servizio di questa organizzazione è temporaneamente non disponibile. Riprova più tardi. La pagina principale di Talk with AI è ancora disponibile.";
+  S["fr"].errOrganization = "Le service de cette organisation est temporairement indisponible. Réessayez plus tard. La page principale de Talk with AI reste disponible.";
+  S["bg"].errOrganization = "Услугата на тази организация временно не е достъпна. Опитайте отново по-късно. Основната страница на Talk with AI остава достъпна.";
+  S["ru"].errOrganization = "Сервис этой организации временно недоступен. Попробуйте позже. Основная страница Talk with AI по-прежнему доступна.";
+  S["zh"].errOrganization = "此机构的服务暂时不可用。请稍后重试。Talk with AI 的普通页面仍可使用。";
+  S["ja"].errOrganization = "この団体のサービスは一時的に利用できません。後でもう一度お試しください。通常の Talk with AI ページは引き続き利用できます。";
+  S["nl"].errOrganization = "De dienst van deze organisatie is tijdelijk niet beschikbaar. Probeer het later opnieuw. De gewone Talk with AI-pagina is nog beschikbaar.";
+  S["pt"].errOrganization = "O serviço desta organização está temporariamente indisponível. Tente novamente mais tarde. A página principal do Talk with AI continua disponível.";
+  S["pt-BR"].errOrganization = "O serviço desta organização está temporariamente indisponível. Tente de novo mais tarde. A página principal do Talk with AI continua disponível.";
+
   // First supported language from a list of tags like ["it-IT", "en"].
   // Portuguese keeps its region: pt-BR gets Brazilian Portuguese, pt-PT (and a bare "pt") Portugal's,
   // each falling back to the other when only one is switched on.

@@ -130,6 +130,9 @@ function renderPage(name,org) {
     );
     if(org){
       const notice=organizations.notice(org);
+      html=html.replace(/<title[^>]*>.*?<\/title>/,'<title>'+escapeHtml(org.name)+'</title>')
+        .replace(/<link rel="(?:icon|manifest|apple-touch-icon)"[^>]*>\s*/g,'');
+      if(org.slug==='test')html=html.replace('<main class="voice-panel">','<main class="voice-panel"><div class="demo-logo" aria-label="Your logo">Your logo</div>');
       html=html.replace('<body ', '<body data-org="'+org.slug+'" data-welcome="'+escapeHtml(org.welcome+' '+notice)+'" ')
         .replace(/<h1[^>]*>.*?<\/h1>/,'<h1>'+escapeHtml(org.name)+'</h1><p>'+escapeHtml(notice)+'</p>')
         .replace('href="/privacy?', 'href="/'+org.slug+'/privacy?')

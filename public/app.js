@@ -697,7 +697,13 @@
     try {
       var res = await fetch(url, opts);
       if (res.status === 429) throw { code: "errLimit" };
-      if (!res.ok) throw { code: "temporary" };
+      if (!res.ok) {
+        if (res.status === 503 && /^\/api\/org\//.test(url)) {
+          var failure; try { failure = await res.json(); } catch (ignore) {}
+          if (failure && failure.error === "organization_unavailable") throw { code: "errOrganization" };
+        }
+        throw { code: "temporary" };
+      }
       return res;
     } catch (e) {
       throw e && e.code ? e : { code: "temporary" };
@@ -1193,6 +1199,7 @@
       if (my !== session) return;
       // The last question got no answer; forget it so it is not sent twice.
       if (transcript.length && transcript[transcript.length - 1].role === "user") transcript.pop();
+      if (e.code === "errOrganization") return fail("errOrganization");
       if (e.code === "errLimit") return fail("errLimit");
       if (++failures >= 3) return fail("errConnection");
       await say(tk("errRetry"));
@@ -1239,10 +1246,11 @@
 
     // Once a daily limit is reached, nothing starts until it resets.
     try {
+      if (typeof member !== "undefined" && member) await api("/api/org/" + member.slug + "/status", { method: "GET" });
       var status = await api("/api/limit", { method: "GET" });
       aiVoiceLangs = Array.isArray(status.aiVoice) ? status.aiVoice : [];
     } catch (e) {
-      if (my === session) giveUp(e.code === "errLimit" ? "errLimit" : "errConnection");
+      if (my === session) giveUp(e.code === "errOrganization" ? "errOrganization" : e.code === "errLimit" ? "errLimit" : "errConnection");
       return;
     }
     if (my !== session) return;

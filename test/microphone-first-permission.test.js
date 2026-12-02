@@ -118,3 +118,13 @@ test("a blocked microphone: the exact steps are spoken, then shown, and the micr
   assert.match(f.events[0][1], /lock.*Microphone.*Allow/s);
   assert.deepEqual(f.events[1], ["alert", "errMicDenied"]);
 });
+
+ test("organization outage stops before microphone permission or the greeting", async () => {
+  const f = start(); const requests=[];
+  f.c.member={slug:"test",start(){}};
+  f.c.api=async url=>{requests.push(url);throw {code:"errOrganization"};};
+  await f.c.startConversation();
+  assert.deepEqual(requests,["/api/org/test/status"]);
+  assert.deepEqual(f.events,[["alert","errOrganization"]]);
+  assert.equal(f.c.active,false);
+ });

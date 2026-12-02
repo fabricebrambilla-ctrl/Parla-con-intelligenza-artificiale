@@ -227,3 +227,6 @@ footer a { padding: 0.5rem 0; text-underline-offset: 0.2em; }
 .last { max-width: 41rem; margin-top: 1.5rem; text-align: left; }
 .last h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
 .last-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.1rem; line-height: 1.6; margin-bottom: 0.75rem; }
+
+/* Neutral organization demo placeholder, no motion or brand image. */
+.demo-logo { border: 2px dashed currentColor; border-radius: .75rem; padding: 1rem; margin: 0 auto 1rem; width: fit-content; font-size: 1.25rem; font-weight: 700; }

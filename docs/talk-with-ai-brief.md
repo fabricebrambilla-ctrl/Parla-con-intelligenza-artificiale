@@ -422,6 +422,8 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-02: Organization readiness is checked before microphone access; storage outages stop with a translated explanation instead of repeated generic apologies. Server logs expose only failure stage and a safe code. `/test` uses Test organization and Your logo branding. Live voice restoration is pending inspection of the Render database configuration; a 503 was reproduced, but its exact underlying database/provider cause has not been verified. Default and all-language automated suites: 348 passed, 4 skipped each. See `docs/test-demo-diagnosis-2026-12-02.md`.
+
 - 2026-11-25 organization pilot, implemented, awaiting real-user confirmation. The public home page keeps no conversation log. The configured English-language fictional pilot at `/test` uses the same hands-free page, with a named heading and spoken retention notice. Staff at `/test/admin` use HTTP Basic authentication over HTTPS. Weekly users are estimated by anonymous sessions. Organization contacts, event sessions and office hours come from versioned configuration. Event email requests do not confirm places. Only a clear affirmative following a server-held review can dispatch mail. Staff mailbox retention is separate from app retention.
 - Render setup: set a random `ORG_ADMIN_SECRET_TEST` of at least 32 characters, `ORG_DATABASE_URL` to a TLS-enabled PostgreSQL connection (Supabase free-tier pooler or an existing durable PostgreSQL database), `ORG_EMAIL_FROM` to a verified Resend sender, and `ORG_EMAIL_OVERRIDE` to the owner's address. Keep the existing server-side `RESEND_API_KEY`. The database role needs permission to create the two organization tables, enable row-level security and maintain its own rows. No client database credentials. Organization chat fails closed without storage. Cleanup runs at startup, hourly while running, and before staff reads. After deployment, send one fictional request and verify recipient, Reply-To, body, and staff log.
 - Deployment assumptions: one Render instance; pending requests expire after 30 minutes and do not survive a restart. The first pilot uses English for staff and scripted intake. Per-day email limits are 3 per anonymous browser, 10 per IP and 100 per organization. First-use totals count browser milestones and cannot establish unique people. Physical reader tests, inbox delivery and production database operations require confirmation.
@@ -559,6 +561,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-02: Add organization service readiness, stage-specific safe diagnostics, localized outage handling before microphone access, neutral demo title/logo, and regression coverage. This improves failure handling; it does not claim production database restoration.
+
 2026-11-24: reconciled Portuguese work into the hands-free release, preserving the owner-approved gated variants and adding Brazilian hands-free localization. Final merged suites: 322 passed, one optional Redis skip each. Files: app/i18n/server, instructions/legal/privacy/install/offline, tests and validation report.
 
 | Date | Change | Files |
@@ -629,6 +633,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-02: First restore live `/test` voice and neutral demo branding. Then research familiar voice interfaces and replace Pause/Resume with simple Start/Stop controls and matching instructions, preserving accessibility for blind and low-vision users. Improve research to autonomously use available search methods without technical permission questions. Do not infer nonexistence merely from unsuccessful searches. These UI/research changes are pending, not implemented by the readiness patch.
 
 2026-11-25: Preserve the released public home and its no-history rule. Organization pages are the single exception: tell members aloud that the organization can see their questions, store the questions and answers for that organization and delete them after its retention period (default 90 days). No personal conversation-history feature. Device profiles require both own-device confirmation and permission to remember. Copy identifying facts exactly, acknowledge unavailable evidence and failed tools, keep first-use instructions interruptible, and keep runtime prompts short. Use Resend HTTPS with configured recipients and an owner override, and test providers with mocks by default.
 

@@ -200,3 +200,14 @@ test("reply language detection picks the language the text is written in", () =>
   for (const [text, fallback, want] of cases) assert.equal(I18N.detectLang(text, fallback), want, text);
 });
 
+
+test("test organization uses neutral branding without the public app icons", async () => {
+ const html=await (await fetch(BASE+"/test?lang=en")).text();
+ assert.match(html,/<title>Test organization<\/title>/);
+ assert.match(html,/<h1>Test organization<\/h1>/);
+ assert.match(html,/Your logo/);
+ assert.doesNotMatch(html,/rel="(?:icon|manifest|apple-touch-icon)"/);
+ const home=await (await fetch(BASE+"/?lang=en")).text();
+ assert.doesNotMatch(home,/demo-logo|Your logo/);
+ assert.match(home,/rel="manifest"/);
+});
