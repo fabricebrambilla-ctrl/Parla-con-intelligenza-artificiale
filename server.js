@@ -143,6 +143,9 @@ function renderPage(name,org) {
         .replace('</main>','<form id="detailForm" hidden><label id="detailLabel" for="detailValue">Type your detail instead</label><input id="detailValue" autocomplete="off"><button>Use typed detail</button></form></main>')
         .replace('<script src="/app.js">','<script src="/member-details.js"></script><script src="/org-client.js"></script><script src="/app.js">');
     }
+    // The private user's own name is the heading, only after the password. It is set on Render: this code is public.
+    const owner = !org && name === "index" && privateAccess.allowed(req) && String(process.env.PRIVATE_NAME || "").trim().slice(0, 60);
+    if (owner) html = html.replace(/<h1( data-i18n="h1")>(.*?)<\/h1>/, (_, attr, title) => `<h1>${escapeHtml(owner)}</h1>\n    <p${attr}>${title}</p>`);
     sendHtml(res, lang, html);
   };
 }

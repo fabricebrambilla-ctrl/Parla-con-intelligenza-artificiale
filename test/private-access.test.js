@@ -53,7 +53,7 @@ before(async () => {
   }).listen(FAKE);
   server = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
     env: { ...process.env, NODE_ENV: "test", PORT: String(PORT), GROQ_API_KEY: "test", TAVILY_API_KEY: "", GROQ_BASE_URL: `http://127.0.0.1:${FAKE}/openai/v1`,
-      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, CLAUDE_EFFORT: "", CLAUDE_MODEL: "", PRIVATE_DATABASE_URL: "", ORG_DATABASE_URL: "", DATABASE_URL: process.env.TEST_DATABASE_URL || "", REDIS_URL: "" },
+      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, CLAUDE_EFFORT: "", PRIVATE_NAME: "Fixture <Name>", CLAUDE_MODEL: "", PRIVATE_DATABASE_URL: "", ORG_DATABASE_URL: "", DATABASE_URL: process.env.TEST_DATABASE_URL || "", REDIS_URL: "" },
   });
   server.stdout.on("data", (d) => { logs += d; }); server.stderr.on("data", (d) => { logs += d; });
   for (let i = 0; i < 80; i++) {
@@ -218,4 +218,15 @@ test("wrong passwords are refused and slowed down; nothing secret is logged", as
   for (let i = 0; i < 21; i++) last = (await login("wrong")).status;
   assert.equal(last, 429);
   assert.ok(!logs.includes(PASSWORD) && !logs.includes(SECRET.slice(1)), "secret in logs");
+});
+
+test("the private user's name is the heading, only after the password", async () => {
+  const get = async (url, headers) => (await fetch(BASE + url, { headers })).text();
+  const c = "private_access=" + (await cookie()).split("private_access=")[1];
+  for (const url of [SECRET, "/"]) {
+    const page = await get(url, { Cookie: c });
+    assert.match(page, /<h1>Fixture &lt;Name&gt;<\/h1>\s*<p data-i18n="h1">[^<]+<\/p>/);
+    assert.equal(page.match(/<h1/g).length, 1);
+    assert.doesNotMatch(await get(url, {}), /Fixture/);
+  }
 });
