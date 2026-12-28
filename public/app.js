@@ -643,6 +643,7 @@
       if (rec.voiced >= (state === "speaking" ? 15 : 10)) {
         rec.speechStarted = true; rec.speechFrames = rec.voiced;
         if (state === "speaking") {
+          rec.echo = spokenEcho; // what the assistant was saying when this recording interrupted it
           session++; // Invalidate the interrupted answer and its pending page command.
           if (stopSpeaking) stopSpeaking();
           stopThinking(); setState("listening");
@@ -852,7 +853,7 @@
     if (r.auto) { setState("processing"); var done = recResolve; recResolve = null; if (done) done(wav); return; }
     sounds.stop();
     buzz([30, 60, 30]);
-    if (heard) handleUtterance(wav);
+    if (heard) handleUtterance(wav, undefined, r.echo || "");
     else nothingHeard();
   }
 
@@ -1135,7 +1136,7 @@
     choosing = false;
   }
 
-  async function handleUtterance(wav,typed) {
+  async function handleUtterance(wav,typed,echo) {
     var my = session;
     setState("processing");
     startThinking();
@@ -1153,6 +1154,9 @@
       var requestedMic = text.toLowerCase().replace(/^(?:use|switch to|usa|utilise|utilisez|използвай|используй|使用|使って|gebruik|usa o)\s+/u, "").trim();
       var named = mics.find(function(m) { return m.label.toLowerCase() === requestedMic; });
       if (named) cmd = "mic:" + named.label.toLowerCase();
+      // The speakers' own words picked up while the assistant was talking (for example "change microphone"
+      // from the instructions) are not a request from the user.
+      if (cmd && echo && C.isEchoOf(text, echo)) { stopThinking(); return goReady(); }
       if (cmd) { stopThinking(); return runCommand(cmd,text); }
       transcript.push({ role: "user", content: text });
 

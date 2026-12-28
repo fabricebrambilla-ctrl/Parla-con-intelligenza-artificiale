@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: isEchoOf: short phrases taken from the assistant speech are echoes, new words are not
+not ok 1 - isEchoOf: short phrases taken from the assistant speech are echoes, new words are not
+  ---
+  duration_ms: 0.823974
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/echo-commands.test.js:9:1'
+  failureType: 'testCodeFailure'
+  error: 'C.isEchoOf is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/echo-commands.test.js:10:17)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: an interruption remembers what the assistant was saying
+not ok 2 - an interruption remembers what the assistant was saying
+  ---
+  duration_ms: 4.631258
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/echo-commands.test.js:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'Talk freely. Ask about train times, restaurants or the latest news. Speak to interrupt me. Ask me to repeat the instructions or explain any function. Say talk faster, change language to English, or change microphone. Press Ctrl to pause.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Talk freely. Ask about train times, restaurants or the latest news. Speak to interrupt me. Ask me to repeat the instructions or explain any function. Say talk faster, change language to English, or change microphone. Press Ctrl to pause.'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/echo-commands.test.js:34:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: an echoed command is ignored instead of answering about the microphone
+not ok 3 - an echoed command is ignored instead of answering about the microphone
+  ---
+  duration_ms: 3.108056
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/echo-commands.test.js:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'command:mic'
+    -   'ready'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'ready'
+  actual:
+    0: 'command:mic'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/echo-commands.test.js:40:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: the same command said after the assistant finished still works
+ok 4 - the same command said after the assistant finished still works
+  ---
+  duration_ms: 0.991803
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74.314084

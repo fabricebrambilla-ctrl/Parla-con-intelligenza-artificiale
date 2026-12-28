@@ -422,6 +422,8 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28: Echoed voice commands are ignored, implemented, awaiting real-user confirmation. If a recording interrupts the assistant and its words only repeat what the assistant was saying (for example "change microphone" from the instructions, heard through laptop speakers), it is dropped instead of answered with "I can find only one microphone". The same command said after the assistant finishes still works. Evidence: `docs/echo-validation/` (before 3/4 failing, after 4/4, full suite 353 passed, 3 skipped). Live check the same day: `parla-con-intelligenza-artificiale.onrender.com` reports 1 Groq key and **0 Tavily keys**, so web search is off there and it answers "I can't verify current information"; `talk-with-ai-8xjh.onrender.com` reports 3 Groq and 2 Tavily keys and answered tomorrow's Zurich weather from search. The fix is Render configuration on the first service (add `TAVILY_API_KEY`, `TAVILY_API_KEY_3`, `GROQ_API_KEY_2`, `GROQ_API_KEY_3`), not code. Groq free-tier per-minute token limits still push research answers onto the fallback model; a live Gen 2 release-date test picked a Japan launch date without saying so.
+
 - 2026-12-02: Organization readiness is checked before microphone access; storage outages stop with a translated explanation instead of repeated generic apologies. Server logs expose only failure stage and a safe code. `/test` uses Test organization and Your logo branding. Live voice restoration is pending inspection of the Render database configuration; a 503 was reproduced, but its exact underlying database/provider cause has not been verified. Default and all-language automated suites: 348 passed, 4 skipped each. See `docs/test-demo-diagnosis-2026-12-02.md`.
 
 - 2026-11-25 organization pilot, implemented, awaiting real-user confirmation. The public home page keeps no conversation log. The configured English-language fictional pilot at `/test` uses the same hands-free page, with a named heading and spoken retention notice. Staff at `/test/admin` use HTTP Basic authentication over HTTPS. Weekly users are estimated by anonymous sessions. Organization contacts, event sessions and office hours come from versioned configuration. Event email requests do not confirm places. Only a clear affirmative following a server-held review can dispatch mail. Staff mailbox retention is separate from app retention.
@@ -561,6 +563,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28: Ignore voice commands that only echo the assistant's own speech (cause of the repeated "only one microphone" message). Files: public/app-capabilities.js (`isEchoOf`), public/app.js (barge-in keeps `rec.echo`, `handleUtterance` drops echoed commands), test/echo-commands.test.js, docs/echo-validation/. Brief updated with live key counts and the missing Tavily key on the main Render service.
+
 2026-12-02: Add organization service readiness, stage-specific safe diagnostics, localized outage handling before microphone access, neutral demo title/logo, and regression coverage. This improves failure handling; it does not claim production database restoration.
 
 2026-11-24: reconciled Portuguese work into the hands-free release, preserving the owner-approved gated variants and adding Brazilian hands-free localization. Final merged suites: 322 passed, one optional Redis skip each. Files: app/i18n/server, instructions/legal/privacy/install/offline, tests and validation report.
@@ -633,6 +637,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-28: Owner wants the site to stop commenting on the microphone ("you have one microphone, all is good" was heard repeatedly), wants every regular user to have online research, and asked how many keys exist and which still have quota. The owner also asked for a live check of tomorrow's weather.
 
 2026-12-02: First restore live `/test` voice and neutral demo branding. Then research familiar voice interfaces and replace Pause/Resume with simple Start/Stop controls and matching instructions, preserving accessibility for blind and low-vision users. Improve research to autonomously use available search methods without technical permission questions. Do not infer nonexistence merely from unsuccessful searches. These UI/research changes are pending, not implemented by the readiness patch.
 
