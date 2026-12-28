@@ -17,7 +17,7 @@ const TOOL = {
     type: "object",
     properties: {
       action: { type: "string", enum: ["save", "replace", "forget", "forget_all"] },
-      text: { type: "string", description: `The fact in the third person, at most ${MAX_CHARS} characters.` },
+      text: { type: "string", description: `The fact in the third person, without assuming the user's gender (for example "Likes jazz"), at most ${MAX_CHARS} characters.` },
       old_text: { type: "string", description: "The existing note, word for word." },
     },
     required: ["action"],

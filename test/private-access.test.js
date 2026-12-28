@@ -53,7 +53,7 @@ before(async () => {
   }).listen(FAKE);
   server = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
     env: { ...process.env, NODE_ENV: "test", PORT: String(PORT), GROQ_API_KEY: "test", TAVILY_API_KEY: "", GROQ_BASE_URL: `http://127.0.0.1:${FAKE}/openai/v1`,
-      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, PRIVATE_DATABASE_URL: "", ORG_DATABASE_URL: "", DATABASE_URL: process.env.TEST_DATABASE_URL || "", REDIS_URL: "" },
+      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, CLAUDE_EFFORT: "", CLAUDE_MODEL: "", PRIVATE_DATABASE_URL: "", ORG_DATABASE_URL: "", DATABASE_URL: process.env.TEST_DATABASE_URL || "", REDIS_URL: "" },
   });
   server.stdout.on("data", (d) => { logs += d; }); server.stderr.on("data", (d) => { logs += d; });
   for (let i = 0; i < 80; i++) {
