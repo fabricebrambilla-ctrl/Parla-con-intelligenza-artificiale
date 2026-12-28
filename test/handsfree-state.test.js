@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const app=fs.readFileSync(require.resolve('../public/app.js'),'utf8'),C=require('../public/app-capabilities'),I=require('../public/i18n');
 function harness(){
- const events=[],c=vm.createContext({C,I,paused:false,continuous:true,active:true,session:1,state:'processing',talkLabel:false,pendingTalk:false,
+ const events=[],c=vm.createContext({OWN:false,C,I,paused:false,continuous:true,active:true,session:1,state:'processing',talkLabel:false,pendingTalk:false,
   stream:{},rec:null,recResolve:null,ctx:{sampleRate:16000},noise:.004,muteUntil:0,speed:1,lang:'en',spokenEcho:'',echoUntil:0,
   document:{body:{setAttribute(){}},documentElement:{},activeElement:{},hasFocus:()=>true},talkBtn:{focus(){events.push('focus')},textContent:''},
   performance:{now:()=>10000},IS_TOUCH:false,tt:k=>I.t('en',k),tk:k=>I.t('en',k),sounds:{turn(){},stop(){}},buzz(){},

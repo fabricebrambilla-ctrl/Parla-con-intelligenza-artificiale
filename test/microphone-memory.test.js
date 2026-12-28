@@ -17,7 +17,7 @@ function harness({ saved = {}, devices = [], missing = [] } = {}) {
   const document = { activeElement: null, body: {}, documentElement: {}, hasFocus: () => true };
   const talkBtn = { focus() { document.activeElement = this; } };
   document.activeElement = talkBtn;
-  const c = vm.createContext({
+  const c = vm.createContext({OWN:false,
     active: true, session: 1, state: "ready", rec: null, document, talkBtn, console,
     micPermission: { textContent: "", focus() { document.activeElement = this; } },
     ctx: { createMediaStreamSource: () => ({ connect() {}, disconnect() {} }), audioWorklet: { addModule: async () => {} },
@@ -101,7 +101,7 @@ test("\"change microphone\" moves to the next microphone, saves it and reopens w
 });
 
 test("the spoken command is recognised in every language and is not sent to the assistant", () => {
-  const c = vm.createContext({ lang: "en" });
+  const c = vm.createContext({OWN:false, lang: "en" });
   vm.runInContext(app.slice(app.indexOf("  var LANG_WORDS = {"), app.indexOf("  async function runCommand")), c);
   for (const phrase of ["Change microphone.", "Please change the microphone", "Cambia microfono", "Changer de microphone",
     "Смени микрофона", "Сменить микрофон", "换麦克风", "マイクを変更して"]) {

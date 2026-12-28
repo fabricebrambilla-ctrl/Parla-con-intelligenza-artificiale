@@ -22,7 +22,7 @@ test("notes can be saved, corrected and forgotten, with limits", () => {
 test("the browser keeps the notes for the private page only, and removes them when all are forgotten", () => {
   const app = fs.readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
   const store = {};
-  const c = vm.createContext({ member: null, get: (k) => store[k] ?? null, set: (k, v) => { store[k] = v; }, localStorage: { removeItem: (k) => { delete store[k]; } } });
+  const c = vm.createContext({OWN:false, member: null, get: (k) => store[k] ?? null, set: (k, v) => { store[k] = v; }, localStorage: { removeItem: (k) => { delete store[k]; } } });
   vm.runInContext(app.slice(app.indexOf("  function privateMemory()"), app.indexOf("  // ---------- language ----------")), c);
   assert.equal(c.privateMemory(), undefined);
   c.keepPrivateMemory(undefined);
@@ -44,7 +44,7 @@ test("a question carries the notes, and the changed notes are kept even if the u
   const app = fs.readFileSync(path.join(__dirname, "../public/app.js"), "utf8");
   for (const stopped of [false, true]) {
     const store = { privateMemory: '["Likes jazz"]' }, sent = [], errors = [];
-    const c = vm.createContext({
+    const c = vm.createContext({OWN:false,
       member: null, session: 1, lang: "en", device: {}, context: "", transcript: [], mics: [], readingPage: null, echoUntil: 0, state: "processing",
       pendingTalk: false, failures: 0, explanations: {}, lastSaid: "", lastSaidLang: "", performance, C: {}, SR: { strip: (t) => t }, resaid: "", ownBlocked: () => false, I: { LANGS: ["en"], S: {} }, PAGE_COMMANDS: {},
       get: (k) => store[k] ?? null, set: (k, v) => { store[k] = v; }, localStorage: { removeItem: (k) => { delete store[k]; } },

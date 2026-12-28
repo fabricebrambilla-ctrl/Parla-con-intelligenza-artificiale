@@ -17,12 +17,14 @@
   // The private page: always Italian, with nothing to change the language or the microphone (owner, 2026-12-28).
   var OWN = document.body.hasAttribute("data-own");
   var OWN_TEXT = {
-    greeting: "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente. Premi Ctrl per terminare la conversazione.",
-    greetingTouch: "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente. Usa il pulsante principale o di’ pausa.",
-    voiceHelp: "Puoi dire: ripeti, mostra l'ultima risposta, oppure arrivederci."
+    greeting: "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente. Di’ basta per farmi smettere di parlare. Premi la barra spaziatrice per terminare la conversazione.",
+    greetingTouch: "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente. Di’ basta per farmi smettere di parlare. Premi il pulsante principale per terminare la conversazione.",
+    voiceHelp: "Puoi dire: basta, ripeti, mostra l'ultima risposta, oppure arrivederci.",
+    help: "Premi la barra spaziatrice per iniziare la conversazione. Premila di nuovo per terminarla.",
+    helpTouch: "Premi il pulsante principale per iniziare la conversazione. Premilo di nuovo per terminarla."
   };
   function ownBlocked(cmd) {
-    return OWN && !!cmd && (cmd === "ask" || /^(mic|mics|remembermic|mic:.*)$/.test(cmd) || I.LANGS.indexOf(cmd) !== -1);
+    return OWN && !!cmd && (cmd === "ask" || cmd === "pause" || cmd === "resume" || /^(mic|mics|remembermic|mic:.*)$/.test(cmd) || I.LANGS.indexOf(cmd) !== -1);
   }
 
   // ---------- storage (never required to work) ----------
@@ -77,9 +79,9 @@
   function renderTexts() {
     if (afterSpeech(renderTexts)) return;
     I.applyPage(lang);
-    $("helpText").textContent = (IS_TOUCH ? "" : tt("shortcutHelp") + " ") + tk("help");
+    $("helpText").textContent = (IS_TOUCH || OWN ? "" : tt("shortcutHelp") + " ") + tk("help");
     if (micPermission.textContent) micPermission.textContent = micShortText();
-    talkBtn.textContent = active ? tt(paused ? "resume" : "pause") : tt("start");
+    talkBtn.textContent = active ? tt(OWN ? "end" : paused ? "resume" : "pause") : tt("start");
     endBtn.textContent = tt("end");
     micBtn.textContent = tt("micButton");
     lastBtn.textContent = tt("lastButton");
@@ -639,7 +641,43 @@
   // Frames are 20 ms. Speech counts as started after ~200 ms of voice
   // (low sensitivity, short pauses allowed); 300 ms before that are kept.
   var SEVEN_SECONDS = 350, MAX_FRAMES = 1500;  // 30 s
+  // The private page also listens while an answer is being prepared or searched for: words such as
+  // "stoppati" or "smettila di parlare" cancel it before it is spoken. Anything else is ignored.
+  var stopRec = null;
+  function stopNow() {
+    session++; // the answer on its way is no longer wanted
+    stopRec = null;
+    if (stopSpeaking) stopSpeaking();
+    stopThinking();
+    if (transcript.length && transcript[transcript.length - 1].role === "user") transcript.pop();
+    setState("processing");
+    goReady();
+  }
+  function hearStop(frame) {
+    if (state !== "processing" && !(stopRec && stopRec.started && state === "speaking")) { stopRec = null; return; }
+    if (performance.now() < muteUntil) return;
+    var r = stopRec || (stopRec = { session: session, frames: [], voiced: 0, silence: 0, started: false });
+    if (r.session !== session) { stopRec = null; return; }
+    var sum = 0;
+    for (var i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
+    var loud = Math.sqrt(sum / frame.length) > Math.max(noise * 3, 0.012);
+    r.frames.push(frame);
+    if (!r.started) {
+      if (r.frames.length > 25) r.frames.shift();
+      r.voiced = loud ? r.voiced + 1 : Math.max(0, r.voiced - 2);
+      if (r.voiced >= 10) r.started = true;
+      return;
+    }
+    r.silence = loud ? 0 : r.silence + 1;
+    if (r.silence < 25 && r.frames.length < 200) return; // half a second of silence, or four seconds
+    stopRec = null;
+    var mine = session;
+    api("/api/transcribe?lang=it", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: encodeWav(r.frames, ctx.sampleRate) })
+      .then(function (heard) { if (active && mine === session && state !== "listening" && C.isStop(heard.text, true)) stopNow(); }, function () {});
+  }
+
   function onFrame(frame) {
+    if (OWN && active && !paused && continuous && !choosing) hearStop(frame);
     if (paused || (state !== "listening" && state !== "speaking") || !rec) return;
     if (performance.now() < muteUntil) return;
     var sum = 0;
@@ -656,7 +694,7 @@
         rec.voiced = Math.max(0, rec.voiced - 2);
         noise = Math.min(0.05, noise * 0.95 + rms * 0.05);
       }
-      if (rec.voiced >= (state === "speaking" ? 15 : 10)) {
+      if (rec.voiced >= (state === "speaking" && !OWN ? 15 : 10)) {
         rec.speechStarted = true; rec.speechFrames = rec.voiced;
         if (state === "speaking") {
           rec.echo = spokenEcho; // what the assistant was saying when this recording interrupted it
@@ -785,6 +823,7 @@
                  "tot ziens", "doei", "dag dag", "stoppen", "adeus", "tchau", "até logo", "até à próxima", "parar",
                  "xau", "adeusinho", "até já", "até amanhã"];
   function isGoodbye(text) {
+    if (OWN) return C.isEndIt(text); // "basta" and "stop" only silence the answer there
     var clean = text.toLowerCase().replace(/[.,!?¡¿;:。，！？«»"“”]/g, " ").replace(/\s+/g, " ").trim();
     var compact = clean.replace(/[\s「」『』。]/g, "");
     if (/^(さようなら|さよなら|終了|終わり|会話を終了|会話を終了して|会話を終了してください|会話を終わります|ストップ)$/.test(compact)) return true;
@@ -808,7 +847,7 @@
     else { talkBtn.removeAttribute("data-active"); talkBtn.setAttribute("aria-describedby", "agree helpText"); }
     // Never leave focus on a button that disappears.
     if (!on && document.activeElement === endBtn) talkBtn.focus();
-    endBtn.hidden = !on;
+    endBtn.hidden = !on || OWN; // there the main button itself ends the conversation
   }
 
   function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
@@ -818,7 +857,7 @@
   function goReady() {
     if (!active || paused || state === "listening") return;
     setState("ready");
-    if (!talkLabel) { talkLabel = true; talkBtn.textContent = tt("pause"); }
+    if (!talkLabel) { talkLabel = true; talkBtn.textContent = tt(OWN ? "end" : "pause"); }
     // Only recover lost page focus. End, Copy, Language and all chosen controls win.
     if (document.hasFocus() && (document.activeElement === document.body ||
         document.activeElement === document.documentElement)) talkBtn.focus({ preventScroll: true });
@@ -1175,6 +1214,8 @@
       });
       if (my !== session) return;
       var text = String(r1.text || "").trim();
+      // "Stoppati", "basta", "smettila di parlare": the voice already stopped when the words began. Say nothing, just listen.
+      if (OWN && (C.isStop(text, !!echo) || C.isStop(SR.strip(text, I.S[lang]), !!echo))) { stopThinking(); return goReady(); }
       if (performance.now() < echoUntil) text = C.stripEcho(text, spokenEcho);
       if (!typed && text) {
         text = SR.strip(text, I.S[lang]);
@@ -1421,11 +1462,12 @@
   }
   function onTalkPress() {
     if (!active) return startConversation(false);
+    if (OWN) return endConversation(); // first press starts, second press ends; no pause
     return togglePause();
   }
   // A lone Ctrl tap ends the conversation (2026-12-28 owner: Ctrl does what Escape did; Escape no
   // longer ends it and Alt+Shift+T is gone). Space starts it.
-  var ctrlTap = C.createCtrlTap(function () { if (active) endConversation(); });
+  var ctrlTap = C.createCtrlTap(function () { if (active && !OWN) endConversation(); });
   document.addEventListener("keydown", ctrlTap.keydown);
   document.addEventListener("keyup", ctrlTap.keyup);
   window.addEventListener("blur", ctrlTap.reset);
@@ -1437,7 +1479,9 @@
     // Space starts the conversation from anywhere on the page. On the focused Start button the
     // browser's own Space press does it; other controls and text fields keep their Space.
     var space = e.key === " " || e.code === "Space";
-    if (!space || active || e.repeat || e.altKey || e.shiftKey || e.ctrlKey || e.metaKey) return;
+    // Holding the bar down is one press: it must not start and then end at once.
+    if (OWN && space && e.repeat && (e.target === talkBtn || !isOtherControl(e.target))) return e.preventDefault();
+    if (!space || (active && !OWN) || e.repeat || e.altKey || e.shiftKey || e.ctrlKey || e.metaKey) return;
     if (e.target === talkBtn || isOtherControl(e.target)) return;
     e.preventDefault();
     if (!afterSpeech(function () { talkBtn.focus(); })) talkBtn.focus();

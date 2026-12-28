@@ -9,7 +9,7 @@ function keys(active){
  const handlers={keydown:[],keyup:[]},calls=[];
  const doc={addEventListener:(t,f)=>{(handlers[t]||(handlers[t]=[])).push(f)}};
  const btn={addEventListener(){},focus(){calls.push('focus')}};
- const c=vm.createContext({C,document:doc,window:{addEventListener(){}},talkBtn:btn,endBtn:{addEventListener(){}},active,
+ const c=vm.createContext({OWN:false,C,document:doc,window:{addEventListener(){}},talkBtn:btn,endBtn:{addEventListener(){}},active,
   startConversation:()=>calls.push('start'),togglePause:()=>calls.push('pause'),endConversation:()=>calls.push('end'),
   afterSpeech:()=>false,isOtherControl:el=>!!(el&&el.control)});
  vm.runInContext(app.slice(app.indexOf('  function onTalkPress()'),app.indexOf('  langBtn.addEventListener("click"')),c);

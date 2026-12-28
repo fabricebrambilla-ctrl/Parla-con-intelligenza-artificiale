@@ -63,7 +63,7 @@ test("switched off (the default): not offered on the page, by the server or by v
   assert.match(app, /if \(I\.LANGS\.indexOf\(all\[i\]\.getAttribute\("data-set-lang"\)\) === -1\) all\[i\]\.parentNode\.removeChild\(all\[i\]\);/);
   const terms = await (await fetch(`http://127.0.0.1:${OFF}/terms?lang=pt`)).text();
   assert.doesNotMatch(terms, /Termos/);
-  const c = vm.createContext({ lang: "en", I: { LANGS: offI.LANGS } });
+  const c = vm.createContext({OWN:false, lang: "en", I: { LANGS: offI.LANGS } });
   vm.runInContext(app.slice(app.indexOf("  var LANG_WORDS = {"), app.indexOf("  async function runCommand")), c);
   assert.equal(c.matchLanguage("Nederlands"), null);
   assert.notEqual(c.voiceCommand("Speak Dutch"), "nl");
@@ -90,7 +90,7 @@ test("switched on: pages in Dutch and Portuguese, buttons kept, the browser's la
 });
 
 test("spoken commands and language switching work in Dutch and Portuguese", () => {
-  const c = vm.createContext({ lang: "nl", I: { LANGS: I.ALL_LANGS, pick: I.pick }, get: () => null, navigator: { languages: ["nl-NL"] } });
+  const c = vm.createContext({OWN:false, lang: "nl", I: { LANGS: I.ALL_LANGS, pick: I.pick }, get: () => null, navigator: { languages: ["nl-NL"] } });
   vm.runInContext(app.slice(app.indexOf("  var GOODBYE"), app.indexOf("  // ---------- conversation controls")), c);
   vm.runInContext(app.slice(app.indexOf("  var LANG_WORDS = {"), app.indexOf("  async function runCommand")), c);
   const cases = [["Spreek Nederlands", "nl"], ["Speak Dutch", "nl"], ["Fala português, por favor", "pt"], ["Parla portoghese", "pt"],
@@ -110,7 +110,7 @@ test("replies in Dutch or Portuguese are spoken with a Dutch or Portuguese voice
   assert.equal(I.detectLang("O tempo hoje está bom e eu vou para a cidade com a minha família.", "en"), "pt");
   assert.equal(I.detectLang("Il tempo oggi è bello e vado in città con la mia famiglia.", "en"), "it");
   assert.equal(I.detectLang("The weather is nice today and I am going to the city.", "nl"), "en");
-  const c = vm.createContext({ I });
+  const c = vm.createContext({OWN:false, I });
   vm.runInContext(app.slice(app.indexOf("  // Voices known to sound natural"), app.indexOf("  function pickVoice(code)")) +
     app.slice(app.indexOf("  function pickVoice(code)"), app.indexOf("\n  }\n", app.indexOf("  function pickVoice(code)")) + 4), c);
   c.voices = [{ lang: "pt-BR", name: "Microsoft Francisca Online (Natural) - Portuguese (Brazil)" }, { lang: "pt-PT", name: "Joana" }];

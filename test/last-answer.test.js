@@ -27,7 +27,7 @@ function harness(saved = {}) {
   const doc = { activeElement: null };
   const talkBtn = el(false), lastBtn = el(true), lastBox = el(true), lastText = el(false), copyBtn = el(false), copyStatus = el(false);
   doc.activeElement = talkBtn;
-  const c = vm.createContext({afterSpeech:()=>false, document: doc, talkBtn, lastBtn, lastBox, lastText, copyBtn, copyStatus, lastAnswer: "",
+  const c = vm.createContext({OWN:false,afterSpeech:()=>false, document: doc, talkBtn, lastBtn, lastBox, lastText, copyBtn, copyStatus, lastAnswer: "",
     get: (k) => (k in values ? values[k] : null), set: (k, v) => { values[k] = v; }, tt: (k) => I.t("en", k),
     navigator: { clipboard: { writeText: async (t) => { if (saved.noClipboard) throw new Error("denied"); clip.push(t); } } } });
   const start = app.indexOf("  function rememberAnswer("), end = app.indexOf("  lastBtn.addEventListener(");
@@ -85,7 +85,7 @@ test("\"hide the last answer\" turns it off again, and focus inside the box goes
 });
 
 test("the spoken commands are recognised in every language and never sent to the assistant", () => {
-  const c = vm.createContext({ lang: "en" });
+  const c = vm.createContext({OWN:false, lang: "en" });
   vm.runInContext(app.slice(app.indexOf("  var LANG_WORDS = {"), app.indexOf("  async function runCommand")), c);
   for (const p of ["Show the last answer.", "Show me the last answer please", "Mostra l'ultima risposta", "Affiche la dernière réponse",
     "Покажи последния отговор", "Покажи последний ответ", "显示上一个回答", "最後の回答を表示して"]) assert.equal(c.voiceCommand(p), "show", p);

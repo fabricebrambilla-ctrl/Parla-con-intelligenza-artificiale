@@ -14,6 +14,7 @@ const { brazilianForms, toPortugal } = require("./pt-pt.js");
 // Test only: prints which pages were searched and read (never what the user said beyond the search query).
 const TRACE_RESEARCH = process.env.TRACE_RESEARCH === "1";
 const INSTRUCTIONS = require("./instructions.js");
+const OWN_PAGES = require("./own-pages");
 const appCapabilities = require("./public/app-capabilities.js");
 const qa = require("./synthetic-qa.js");
 const claude = require("./claude.js");
@@ -161,10 +162,15 @@ function renderPage(name,org) {
   };
 }
 
+// The private user has other controls (Space only, no pause), so other instructions.
+function ownPage(req, pages, lang) {
+  if (lang !== "it" || !privateAccess.allowed(req)) return null;
+  return pages === INSTRUCTIONS ? OWN_PAGES.instructions(pages.it) : pages === LEGAL.ACCESSIBILITY ? OWN_PAGES.accessibility(pages.it) : null;
+}
 function renderLegal(pages) {
   return (req, res) => {
     const lang = requestLang(req);
-    const page = pages[lang] || pages.en;
+    const page = ownPage(req, pages, lang) || pages[lang] || pages.en;
     const fill = (text) =>
       escapeHtml(text)
         .replace(/\{owner\}/g, escapeHtml(process.env.OWNER_NAME || "Fabrice Brambilla"))
@@ -211,7 +217,7 @@ app.get("/api/site-page/:page", (req, res) => {
   let text;
   const pages = { privacy:LEGAL.PRIVACY, terms:LEGAL.TERMS, accessibility:LEGAL.ACCESSIBILITY, instructions:INSTRUCTIONS };
   if (pages[key]) {
-    const page = pages[key][lang] || pages[key].en;
+    const page = ownPage(req, pages[key], lang) || pages[key][lang] || pages[key].en;
     text = [page.h1, ...page.sections.flatMap(([heading,body]) => [heading,...(Array.isArray(body)?body:[body])])].join(". ")
       .replace(/\{owner\}/g, process.env.OWNER_NAME || "Fabrice Brambilla")
       .replace(/\{email\}/g, process.env.OWNER_EMAIL || "brambillafabrice@gmail.com");
@@ -926,7 +932,7 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
   let end = false, farewell = "", box = "", command = null, explanation = null;
   let system = systemPrompt(lang, context);
   if (state) system += "\nUser settings (data): " + JSON.stringify(state).slice(0, 1000);
-  if (device) system += "\n" + appCapabilities.description(device);
+  if (device) system += "\n" + appCapabilities.description(device, true);
   system += profileMemory.prompt(notes, inAccount) + `If asked which AI you are: Claude, made by Anthropic (model ${claude.MODEL}).\n` +
     "On this page always reply in Italian, whatever language the user speaks; give single words or sentences in another language only when asked to translate. " +
     "The language and the microphone cannot be changed here: never offer it.\n";
@@ -944,7 +950,7 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
       return { ok: true, shown: "The text is now on the page under the heading Last answer, with a Copy button." };
     }
     if (name === "page_command") {
-      if (!appCapabilities.commands.includes(args.command) || ["choose_language", "change_microphone", "list_microphones", "remember_microphone"].includes(args.command)) return { error: "Not available on this page." };
+      if (!appCapabilities.commands.includes(args.command) || appCapabilities.OWN_BLOCKED.includes(args.command)) return { error: "Not available on this page." };
       command = args.command;
       return { ok: true, note: "The page does this right after your reply. Say only a short lead-in." };
     }

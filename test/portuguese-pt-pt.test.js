@@ -80,7 +80,7 @@ test("speech recognition sends Whisper the code pt when Portuguese is on, and ne
 });
 
 test("spoken commands in Portugal's everyday and polite forms", () => {
-  const c = vm.createContext({ lang: "pt", I: { LANGS: I.ALL_LANGS } });
+  const c = vm.createContext({OWN:false, lang: "pt", I: { LANGS: I.ALL_LANGS } });
   vm.runInContext(app.slice(app.indexOf("  var GOODBYE"), app.indexOf("  // ---------- conversation controls")), c);
   vm.runInContext(app.slice(app.indexOf("  var LANG_WORDS = {"), app.indexOf("  async function runCommand")), c);
   const cases = [["Diga outra vez", "repeat"], ["Pode repetir isso?", "repeat"], ["O que é que disse?", "repeat"], ["Outra vez, por favor", "repeat"],

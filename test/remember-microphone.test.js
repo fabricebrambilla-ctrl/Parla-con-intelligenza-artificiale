@@ -6,7 +6,7 @@ const app=fs.readFileSync(require.resolve('../public/app.js'),'utf8'),I=require(
 const SAY={en:'remember the microphone',it:'ricorda il microfono',fr:'retiens le microphone',bg:'запомни микрофона',ru:'запомни микрофон',
  zh:'记住麦克风',ja:'マイクを記憶して',nl:'onthoud de microfoon',pt:'memoriza o microfone','pt-BR':'lembre do microfone'};
 function ctx(device){
- const said=[];const c=vm.createContext({C,I,device,lang:'en',session:1,mics:[],member:null,lastSaid:'',speed:1,
+ const said=[];const c=vm.createContext({OWN:false,C,I,device,lang:'en',session:1,mics:[],member:null,lastSaid:'',speed:1,
   tt:k=>I.t('en',k),tk:k=>I.t('en',k),say:async t=>{said.push(t);return false},goReady(){},setState(){},
   window:{},navigator:{userAgent:''},renderTexts(){},set(){},get(){}});
  vm.runInContext(app.slice(app.indexOf('  var COMMANDS = {'),app.indexOf('  async function runCommand(')),c);

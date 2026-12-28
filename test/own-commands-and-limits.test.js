@@ -73,7 +73,7 @@ test("ordinary sentences are not mistaken for claims, in several languages", () 
 });
 
 test("questions about changing the language open the language list, in more wordings", () => {
-  const c = vm.createContext({ lang: "en", get: () => null, navigator: { languages: ["en"] } });
+  const c = vm.createContext({OWN:false, lang: "en", get: () => null, navigator: { languages: ["en"] } });
   vm.runInContext(app.slice(app.indexOf("  var LANG_WORDS = {"), app.indexOf("  async function runCommand")), c);
   for (const p of ["How do I change the language?", "Come cambio la lingua?", "Comment changer la langue ?", "Как сменить язык?",
     "怎么换语言？", "言語を変えるにはどうすればいいですか"]) assert.equal(c.voiceCommand(p), "ask", p);
@@ -81,7 +81,7 @@ test("questions about changing the language open the language list, in more word
 });
 
 test("the spoken help names every page command, in every language, and each named phrase works", () => {
-  const c = vm.createContext({ lang: "en", get: () => null, navigator: { languages: ["en"] } });
+  const c = vm.createContext({OWN:false, lang: "en", get: () => null, navigator: { languages: ["en"] } });
   vm.runInContext(app.slice(app.indexOf("  var LANG_WORDS = {"), app.indexOf("  async function runCommand")), c);
   const said = { en: ["repeat", "change language", "show the last answer", "change microphone"], it: ["ripeti", "cambia lingua", "mostra l'ultima risposta", "cambia microfono"],
     fr: ["répète", "changer de langue", "affiche la dernière réponse", "changer de microphone"], bg: ["повтори", "смени езика", "покажи последния отговор", "смени микрофона"],

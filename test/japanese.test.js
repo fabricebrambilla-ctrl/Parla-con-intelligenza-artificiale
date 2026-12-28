@@ -5,6 +5,7 @@ const I=require('../public/i18n.js'),legal=require('../legal.js'),about=require(
 const app=fs.readFileSync(require.resolve('../public/app.js'),'utf8');
 function controls(){
  const c={lang:'ja',I:require('../public/i18n.js')};
+ c.OWN=false;
  vm.runInNewContext(app.slice(app.indexOf('  var GOODBYE'),app.indexOf('  // ---------- conversation controls')),c);
  vm.runInNewContext(app.slice(app.indexOf('  var LANG_WORDS'),app.indexOf('  async function runCommand')),c);
  return c;

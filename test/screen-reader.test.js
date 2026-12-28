@@ -24,7 +24,7 @@ test("every browser notice is removed, alone and before a question, in every lan
 });
 
 test("ordinary questions and every voice command pass unchanged", () => {
-  const c = vm.createContext({});
+  const c = vm.createContext({OWN:false,});
   vm.runInContext(app.slice(app.indexOf("  var COMMANDS = {"), app.indexOf("  // ", app.indexOf("COMMANDS.faster"))), c);
   const commands = Object.values(c.COMMANDS).flat().filter((x) => typeof x === "string");
   assert.ok(commands.length > 50);
@@ -35,7 +35,7 @@ test("ordinary questions and every voice command pass unchanged", () => {
 
 function harness(heard) {
   const events = [];
-  const c = vm.createContext({ C, SR, I, session: 1, state: "processing", lang: "it", member: null, mics: [], transcript: [], echoUntil: 0, spokenEcho: "", performance: { now: () => 1 },
+  const c = vm.createContext({OWN:false, C, SR, I, session: 1, state: "processing", lang: "it", member: null, mics: [], transcript: [], echoUntil: 0, spokenEcho: "", performance: { now: () => 1 },
     device: {}, context: "", readingPage: null, pendingTalk: false, failures: 0, explanations: {}, lastSaid: "La risposta.", lastSaidLang: "it", resaid: "", ownBlocked: () => false, PAGE_COMMANDS: {},
     privateMemory() {}, keepPrivateMemory() {}, startThinking() {}, stopThinking() {}, setState() {}, goReady: () => events.push("ready"), rememberAnswer() {}, voiceCommand: () => null, isGoodbye: () => false,
     api: async () => ({ text: heard }), chat: async (b) => { events.push("asked: " + b.messages.at(-1).content); return { text: "Ok", lang: "it" }; }, say: async (t) => { events.push("said: " + t); return false; }, tt: (k) => k, tk: (k) => k, fail: (k) => events.push(k) });

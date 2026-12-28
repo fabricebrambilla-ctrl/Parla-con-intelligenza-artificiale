@@ -422,6 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (Space only, private page): Space or the main button starts and, pressed again, ends the conversation. No pause and no Ctrl there. Stop words (`isStop` in public/app-capabilities.js: "stoppati", "basta", "smettila di parlare"...) silence the answer at once and the page keeps listening; they are also heard while an answer is being prepared. Its instructions come from own-pages.js. The public site is unchanged.
 - 2026-12-28 (Italian only): for the logged-in private user everything is Italian: page, speech recognition, answers and voice. The language and microphone buttons and voice commands are off there. The public site keeps them. Voice: the best Italian voice on the device (Edge's "Natural" voices sound best), or Fish Audio in Italian when `FISH_API_KEY` is set on Render (not set on 2026-12-28).
 - 2026-12-28 (no microphone instructions): nothing spoken or written tells users about changing the microphone, and the AI must not bring it up. The button and the voice command still work for whoever needs them.
 - 2026-12-28 (private app): the private page has a "Create an app" button (`createApp`, ten languages) and its own manifest at the private address + `/app.webmanifest`, readable only when logged in. The app opens the private page and asks for the password once per device. The public app is unchanged.
@@ -584,6 +585,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (Space only, stop words): public/app.js, public/app-capabilities.js, server.js, own-pages.js, tests.
+
 2026-12-28 (Italian only): server.js, public/app.js, tests.
 
 2026-12-28 (no microphone instructions): i18n.js, instructions.js, legal.js, app-capabilities.js, server.js, tests.
@@ -695,6 +698,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-28 (Space only, private page): Owner wants, only there, Space to start and Space to stop, no Ctrl, no pause, and any Italian words asking to stop talking to stop the answer immediately.
 
 2026-12-28 (Italian only): Owner wants the private page always in Italian, without any option to change language or microphone.
 

@@ -128,7 +128,7 @@ test("Brazilian speech recognition sends Whisper the language pt, not pt-BR", as
 });
 
 function commands(lang, saved = {}) {
-  const c = vm.createContext({ lang, I: { LANGS: I.ALL_LANGS, pick: I.pick }, get: (k) => saved[k] || null, navigator: { languages: ["en"] } });
+  const c = vm.createContext({OWN:false, lang, I: { LANGS: I.ALL_LANGS, pick: I.pick }, get: (k) => saved[k] || null, navigator: { languages: ["en"] } });
   vm.runInContext(app.slice(app.indexOf("  var GOODBYE"), app.indexOf("  // ---------- conversation controls")), c);
   vm.runInContext(app.slice(app.indexOf("  var LANG_WORDS = {"), app.indexOf("  async function runCommand")), c);
   return c;
@@ -155,7 +155,7 @@ test("spoken: Portugal or Brazil can be named, and a question about Brazil is no
 
 function conversation(lang, langs, saved = {}) {
   const events = [], values = { ...saved };
-  const c = vm.createContext({ IS_TOUCH: false, active: false, session: 0, lang, aiVoiceLangs: [], failures: 0, pendingTalk: false, choosing: false,
+  const c = vm.createContext({OWN:false, IS_TOUCH: false, active: false, session: 0, lang, aiVoiceLangs: [], failures: 0, pendingTalk: false, choosing: false,
     transcript: [], context: "", lastSaid: "", alertBox: { textContent: "" }, window: { AudioWorkletNode: function () {}, AudioContext: function () {} },
     microphonePermissionState: async () => "granted", micBrowser: () => "Firefox", navigator: { mediaDevices: { getUserMedia() {} } },
     ensureContext() {}, showConversationControls() {}, setState() {}, I: { LANGS: langs },
@@ -183,7 +183,7 @@ test("a Portuguese user is asked Portugal or Brazil once, before the instruction
 
 test("the question records once, transcribes as Portuguese and remembers the answer", async () => {
   const values = {}, said = [], urls = [];
-  const c = vm.createContext({ lang: "pt", session: 1, choosing: false, I: { LANGS: I.ALL_LANGS, pick: I.pick }, navigator: { languages: [] },
+  const c = vm.createContext({OWN:false, lang: "pt", session: 1, choosing: false, I: { LANGS: I.ALL_LANGS, pick: I.pick }, navigator: { languages: [] },
     get: (k) => values[k], set: (k, v) => { values[k] = v; }, tt: (k) => I.t(c.lang, k),
     say: async (t) => { said.push(t); return false; }, recordOnce: async () => "wav", startThinking() {}, stopThinking() {}, renderTexts() {},
     api: async (url) => { urls.push(url); return { text: "Do Brasil." }; } });
@@ -199,7 +199,7 @@ test("the question records once, transcribes as Portuguese and remembers the ans
 });
 
 test("the Brazilian voice is preferred for Brazilian Portuguese, and Portugal's for Portugal", () => {
-  const c = vm.createContext({ I, voices: [{ lang: "pt-PT", name: "Microsoft Raquel Online (Natural)" }, { lang: "pt-BR", name: "Microsoft Francisca Online (Natural)" }] });
+  const c = vm.createContext({OWN:false, I, voices: [{ lang: "pt-PT", name: "Microsoft Raquel Online (Natural)" }, { lang: "pt-BR", name: "Microsoft Francisca Online (Natural)" }] });
   vm.runInContext(app.slice(app.indexOf("  var NICE_VOICES"), app.indexOf("  function splitSentences")), c);
   assert.match(c.pickVoice("pt-BR").name, /Francisca/);
   assert.match(c.pickVoice("pt").name, /Raquel/);

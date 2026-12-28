@@ -16,7 +16,7 @@ test('isEchoOf: short phrases taken from the assistant speech are echoes, new wo
 });
 
 function harness(text){
- const events=[],c=vm.createContext({SR:require('../public/screen-reader'),resaid:'',ownBlocked:()=>false,C,I,session:1,state:'speaking',lang:'en',typed:undefined,member:null,mics:[],transcript:[],
+ const events=[],c=vm.createContext({OWN:false,SR:require('../public/screen-reader'),resaid:'',ownBlocked:()=>false,C,I,session:1,state:'speaking',lang:'en',typed:undefined,member:null,mics:[],transcript:[],
   echoUntil:0,spokenEcho:greeting,performance:{now:()=>10000},paused:false,muteUntil:0,noise:.004,stopThinking(){},startThinking(){},
   setState:s=>{c.state=s},stopSpeaking:null,goReady:()=>events.push('ready'),runCommand:async cmd=>events.push('command:'+cmd),
   api:async()=>({text}),isGoodbye:()=>false,chat:async()=>{events.push('chat');return {text:'ok'}},say:async t=>events.push(t),

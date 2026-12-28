@@ -5,7 +5,7 @@ const I = require("../public/i18n.js"), privacy = require("../privacy-notice.js"
 const app = fs.readFileSync(path.join(__dirname,"../public/app.js"),"utf8");
 function start(saved={}, cancel=false) {
   const events=[], values={...saved};
-  const c=vm.createContext({C:require("../public/app-capabilities"),device:{},paused:false,continuous:false,speed:1,spokenEcho:"",echoUntil:0,micShortText:()=>I.t("en","micShortFirefox"),IS_TOUCH:false,active:false,session:0,lang:"en",aiVoiceLangs:[],failures:0,pendingTalk:false,choosing:false,
+  const c=vm.createContext({OWN:false,C:require("../public/app-capabilities"),device:{},paused:false,continuous:false,speed:1,spokenEcho:"",echoUntil:0,micShortText:()=>I.t("en","micShortFirefox"),IS_TOUCH:false,active:false,session:0,lang:"en",aiVoiceLangs:[],failures:0,pendingTalk:false,choosing:false,
     transcript:[],context:"",lastSaid:"",alertBox:{textContent:""},window:{AudioContext:function(){},AudioWorkletNode:function(){}},
     microphonePermissionState:async()=>"unknown",micBrowser:()=>"Firefox",navigator:{mediaDevices:{getUserMedia(){}}},ensureContext(){},showConversationControls(){},setState(){},
     get:k=>values[k],set:(k,v)=>{values[k]=v;},tt:k=>I.t("en",k),tk:k=>I.t("en",k),
@@ -34,7 +34,7 @@ test("ending during disclosure never opens the microphone",async()=>{
   assert.equal(f.events.filter(e=>e[0]==="microphone").length,0);assert.equal(f.values.agreementHeard,undefined);
 });
 test("ending clears conversation memory; finishing a recording preserves existing context",()=>{
-  const c=vm.createContext({C:require("../public/app-capabilities"),device:{},paused:false,continuous:false,speed:1,spokenEcho:"",echoUntil:0,micShortText:()=>I.t("en","micShortFirefox"),refreshMics:async()=>[],renderMics(){},active:true,session:1,choosing:false,pendingTalk:false,stopThinking(){},stopSpeaking:null,
+  const c=vm.createContext({OWN:false,C:require("../public/app-capabilities"),device:{},paused:false,continuous:false,speed:1,spokenEcho:"",echoUntil:0,micShortText:()=>I.t("en","micShortFirefox"),refreshMics:async()=>[],renderMics(){},active:true,session:1,choosing:false,pendingTalk:false,stopThinking(){},stopSpeaking:null,
     closeMic(){},rec:{},recResolve:null,transcript:[{content:"private fixture"}],context:"private fixture",lastSaid:"private fixture",lastSaidLang:"en",
     setState(){},showConversationControls(){},sounds:{end(){}}});
   vm.runInContext(app.slice(app.indexOf("  function endConversation"),app.indexOf("  function fail(")),c);
@@ -92,7 +92,7 @@ test("ending while permission is checked does not speak or capture",async()=>{
  await f.c.startConversation();assert.deepEqual(f.events,[]);
 });
 test("permission query rejection and missing support fall back safely",async()=>{
- const c=vm.createContext({C:require("../public/app-capabilities"),device:{},paused:false,continuous:false,speed:1,spokenEcho:"",echoUntil:0,micShortText:()=>I.t("en","micShortFirefox"),navigator:{}});
+ const c=vm.createContext({OWN:false,C:require("../public/app-capabilities"),device:{},paused:false,continuous:false,speed:1,spokenEcho:"",echoUntil:0,micShortText:()=>I.t("en","micShortFirefox"),navigator:{}});
  vm.runInContext(app.slice(app.indexOf("  async function microphonePermissionState"),app.indexOf("  async function startConversation")),c);
  assert.equal(await c.microphonePermissionState(),"unknown");
  c.navigator.permissions={query:async()=>{throw TypeError("unsupported");}};
