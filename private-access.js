@@ -7,6 +7,8 @@
 // remembers it for 400 days (the most browsers allow), renewed at every visit. Changing either variable
 // signs everyone out. Never commit, log or link the address.
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 
 const COOKIE = "private_access";
@@ -53,6 +55,9 @@ function remember(res) {
 }
 
 // `page(req, res)` shows the ordinary voice page; `lang(req)` and `htmlLang(lang)` give the language.
+// The private page itself, for its owner: the only page that offers the private app.
+const isPrivatePage = (req) => enabled && req.path === "/" + secretPath && allowed(req);
+
 function install(app, { page, lang, htmlLang, memory }) {
   const url = "/" + secretPath;
   // Right address, password missing or too short: say so instead of a puzzling "Not found".
@@ -92,6 +97,13 @@ function install(app, { page, lang, htmlLang, memory }) {
     res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" });
     next();
   });
+  // The private page as an app of its own. It opens here, and asks for the password once on each device.
+  app.get(url + "/app.webmanifest", (req, res) => {
+    if (!allowed(req)) return res.status(404).type("text").send("Not found");
+    const base = JSON.parse(fs.readFileSync(path.join(__dirname, "public", "manifest.webmanifest"), "utf8"));
+    const name = String(process.env.PRIVATE_NAME || "").trim().slice(0, 60);
+    res.type("application/manifest+json").send(JSON.stringify({ ...base, id: url, start_url: url, scope: url, ...(name ? { name, short_name: name } : {}) }));
+  });
   // The account's memory, for whoever knows the password: GET shows it, PUT { "notes": [...] } replaces it.
   app.all(url + "/memory", express.json({ limit: "64kb" }), async (req, res) => {
     if (!allowed(req)) return res.status(401).json({ error: "password needed" });
@@ -126,4 +138,4 @@ function install(app, { page, lang, htmlLang, memory }) {
   });
 }
 
-module.exports = { install, allowed, remember, enabled, text, TEXT };
+module.exports = { isPrivatePage, install, allowed, remember, enabled, text, TEXT };

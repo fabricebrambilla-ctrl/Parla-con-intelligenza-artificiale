@@ -230,3 +230,18 @@ test("the private user's name is the heading, only after the password", async ()
     assert.doesNotMatch(await get(url, {}), /Fixture/);
   }
 });
+
+test("the private page has an app of its own, which opens there and is shown to its owner only", async () => {
+  const c = "private_access=" + (await cookie()).split("private_access=")[1];
+  const at = BASE + SECRET + "/app.webmanifest";
+  assert.equal((await fetch(at)).status, 404);
+  const m = await (await fetch(at, { headers: { Cookie: c } })).json();
+  assert.deepEqual([m.id, m.start_url, m.scope, m.short_name, m.display], [SECRET, SECRET, SECRET, "Fixture <Name>", "standalone"]);
+  const own = await (await fetch(BASE + SECRET + "?lang=it", { headers: { Cookie: c } })).text();
+  assert.match(own, /app\.webmanifest" crossorigin="use-credentials"/);
+  assert.match(own, /id="installApp" type="button" data-i18n="createApp">Crea una app</);
+  const home = await (await fetch(BASE + "/?lang=it")).text();
+  assert.match(home, /href="\/manifest\.webmanifest"/);
+  assert.match(home, /data-i18n="installLabel" hidden>/);
+  assert.doesNotMatch(home, /data-own-app|app\.webmanifest"/);
+});

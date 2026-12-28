@@ -89,6 +89,7 @@
   var S = {
   "ja": {
     "installLabel": "アプリをインストール",
+    "createApp": "アプリを作成",
     "speedLabel": "速度",
     "instructionsLink": "使い方",
     "pauseTouch": "メインボタンを使うか、一時停止と言ってください。",
@@ -168,6 +169,7 @@
   },
   "en": {
     "installLabel": "Install the app",
+    "createApp": "Create an app",
     "speedLabel": "Speed",
     "instructionsLink": "Instructions",
     "pauseTouch": "Use the main button or say pause.",
@@ -247,6 +249,7 @@
   },
   "it": {
     "installLabel": "Installa l’app",
+    "createApp": "Crea una app",
     "speedLabel": "Velocità",
     "instructionsLink": "Istruzioni",
     "pauseTouch": "Usa il pulsante principale o di’ pausa.",
@@ -326,6 +329,7 @@
   },
   "fr": {
     "installLabel": "Installer l’application",
+    "createApp": "Créer une application",
     "speedLabel": "Vitesse",
     "instructionsLink": "Instructions",
     "pauseTouch": "Utilisez le bouton principal ou dites pause.",
@@ -405,6 +409,7 @@
   },
   "bg": {
     "installLabel": "Инсталирай приложението",
+    "createApp": "Създай приложение",
     "speedLabel": "Скорост",
     "instructionsLink": "Инструкции",
     "pauseTouch": "Използвайте главния бутон или кажете пауза.",
@@ -484,6 +489,7 @@
   },
   "ru": {
     "installLabel": "Установить приложение",
+    "createApp": "Создать приложение",
     "speedLabel": "Скорость",
     "instructionsLink": "Инструкции",
     "pauseTouch": "Используйте главную кнопку или скажите пауза.",
@@ -563,6 +569,7 @@
   },
   "zh": {
     "installLabel": "安装应用",
+    "createApp": "创建应用",
     "speedLabel": "语速",
     "instructionsLink": "使用说明",
     "pauseTouch": "使用主按钮或说暂停。",
@@ -642,6 +649,7 @@
   },
   "nl": {
     "installLabel": "App installeren",
+    "createApp": "App maken",
     "speedLabel": "Snelheid",
     "instructionsLink": "Instructies",
     "pauseTouch": "Gebruik de hoofdknop of zeg pauze.",
@@ -721,6 +729,7 @@
   },
   "pt": {
     "installLabel": "Instalar a aplicação",
+    "createApp": "Criar uma aplicação",
     "speedLabel": "Velocidade",
     "instructionsLink": "Instruções",
     "pauseTouch": "Use o botão principal ou diga pausa.",
@@ -873,6 +882,7 @@
     "phoneHeadphones": "No celular, fones de ouvido podem ajudar a evitar que as vozes do leitor de tela e do assistente se sobreponham.",
     "voiceHelpTouch": "Você pode dizer: repete, mudar de idioma, mostra a última resposta, trocar de microfone ou tchau. No celular, fones de ouvido podem ajudar a evitar que as vozes do leitor de tela e do assistente se sobreponham.",
     "installLabel": "Instalar o aplicativo",
+    "createApp": "Criar um aplicativo",
     "speedLabel": "Velocidade",
     "instructionsLink": "Instruções",
     "pauseTouch": "Use o botão principal ou diga pausa.",

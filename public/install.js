@@ -40,14 +40,17 @@
   let deferredPrompt = null;
   let installed = false;
   const button = document.getElementById('installApp');
+  // The private page has its own app, so its button is always shown there, also where the browser has no prompt.
+  const own = !!document.body && document.body.hasAttribute('data-own-app');
   function standalone() {
     return installed || navigator.standalone === true ||
       (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
   }
   function syncButton() {
     if (!button) return;
-    const hidingFocusedButton = document.activeElement === button && (!deferredPrompt || standalone());
-    button.hidden = !deferredPrompt || standalone();
+    const hide = (!deferredPrompt && !own) || standalone();
+    const hidingFocusedButton = document.activeElement === button && hide;
+    button.hidden = hide;
     if (hidingFocusedButton) document.getElementById('talk')?.focus();
   }
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -66,11 +69,18 @@
     if (deferredPrompt && button) {
       syncButton();
       button.focus();
-      return READY[lang] || READY.en;
+      const ready = READY[lang] || READY.en, S = window.I18N && (I18N.S[lang] || I18N.S.en);
+      return own && S ? ready.replace(S.installLabel, S.createApp) : ready;
     }
     return HELP[lang] || HELP.en;
   };
   if (button) button.addEventListener('click', async () => {
+    if (own && !deferredPrompt && !standalone()) {
+      // No prompt to open here (iPhone, or the app already exists): explain how.
+      const box = document.getElementById('alert');
+      if (box) box.textContent = window.requestAppInstall(document.documentElement.lang);
+      return;
+    }
     if (!deferredPrompt || standalone()) return;
     const prompt = deferredPrompt;
     deferredPrompt = null; // A browser event can be used only once.

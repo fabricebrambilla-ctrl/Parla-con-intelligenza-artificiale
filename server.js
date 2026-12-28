@@ -145,6 +145,13 @@ function renderPage(name,org) {
     }
     // The private user's own name is the heading, only after the password. It is set on Render: this code is public.
     const owner = !org && name === "index" && privateAccess.allowed(req) && String(process.env.PRIVATE_NAME || "").trim().slice(0, 60);
+    if (!org && name === "index" && privateAccess.isPrivatePage(req)) {
+      // With the cookie, because only its owner may see this manifest.
+      html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', `<link rel="manifest" href="${req.path}/app.webmanifest" crossorigin="use-credentials">` +
+          (owner ? `\n  <meta name="apple-mobile-web-app-title" content="${escapeHtml(owner)}">` : ""))
+        .replace("<body ", "<body data-own-app ")
+        .replace(/data-i18n="installLabel" hidden>[^<]*</, `data-i18n="createApp">${escapeHtml(I18N.t(lang, "createApp"))}<`);
+    }
     if (owner) html = html.replace(/<h1( data-i18n="h1")>(.*?)<\/h1>/, (_, attr, title) => `<h1>${escapeHtml(owner)}</h1>\n    <p${attr}>${title}</p>`);
     sendHtml(res, lang, html);
   };

@@ -422,6 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (private app): the private page has a "Create an app" button (`createApp`, ten languages) and its own manifest at the private address + `/app.webmanifest`, readable only when logged in. The app opens the private page and asks for the password once per device. The public app is unchanged.
 - 2026-12-28 (name): `PRIVATE_NAME` on Render is the main heading for the logged-in private user, with the usual title below it. Never write the name in this public repository.
 - 2026-12-28 (cheap model): the private page uses `claude-haiku-5-5` at low effort, up to 3 searches and 3 pages a question. `CLAUDE_MODEL` and `CLAUDE_EFFORT` on Render override it. Older entries that name Opus are history.
 - 2026-12-28 (screen reader filter): `public/screen-reader.js` removes from the transcribed speech what JAWS, NVDA or the browser said: Chromium's own microphone notices in ten languages, the page's own help texts, and typical Italian and English JAWS announcements. Only the person's words go to the AI; an answer cut off by such noise is said again once. Voice commands and button names are never removed (tested). Both AIs are also told to ignore such words. *Awaiting a real JAWS test.*
@@ -581,6 +582,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (private app): private-access.js, server.js, public/install.js, public/i18n.js, test/private-access.test.js.
+
 2026-12-28 (name): server.js, test/private-access.test.js.
 
 2026-12-28 (screen reader filter, cheap model): public/screen-reader.js, public/app.js, public/index.html, server.js, claude.js, tests.
@@ -684,6 +687,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-28 (private app): Owner wants the private page to have its own installable app, only for its user.
 
 2026-12-28 (name): Owner wants the private page to show its user's name at the top.
 
