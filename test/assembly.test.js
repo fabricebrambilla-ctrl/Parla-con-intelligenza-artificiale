@@ -8,6 +8,7 @@ test('AssemblyAI is used only with a key, in Italian, and any failure falls back
  delete process.env.ASSEMBLYAI_API_KEY;assert.equal(await A.transcribe(Buffer.alloc(100),'it'),null);assert.equal(seen,null);
  process.env.ASSEMBLYAI_API_KEY='test-key';
  assert.equal(await A.transcribe(Buffer.alloc(100),'it'),'Che ore sono?');
+ delete process.env.ASSEMBLYAI_API_KEY;process.env.ASSEMBLYAI_API_KEY1='test-key';assert.equal(A.enabled(),true);
  assert.equal(seen.url,'/v1/transcribe');assert.equal(seen.headers.authorization,'test-key');assert.equal(seen.headers['x-aai-model'],'universal-3-6-pro');assert.match(seen.body,/"language_codes":\["it"\]/);
  status=402;assert.equal(await A.transcribe(Buffer.alloc(100),'it'),null);
 });

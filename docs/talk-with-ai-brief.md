@@ -587,6 +587,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (AssemblyAI key name): assembly.js also reads `ASSEMBLYAI_API_KEY1`, the owner's name on Render; private replies say which service heard them (`heard_by`).
+
 2026-12-28 (AssemblyAI option): assembly.js, server.js, legal.js, tests.
 
 2026-12-28 (hearing Italian better): public/app.js, server.js, tests.

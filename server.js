@@ -381,7 +381,7 @@ app.post(
 
       if (own) {
         const words = await assembly.transcribe(buf, "it");
-        if (words !== null) return res.json({ text: words.replace(/\s+/g, " ").trim() });
+        if (words !== null) return res.json({ text: words.replace(/\s+/g, " ").trim(), heard_by: "assemblyai" });
       }
 
       const form = new FormData();
@@ -418,7 +418,7 @@ app.post(
         : data.text || "";
       text = text.replace(/\s+/g, " ").trim();
       if (HALLUCINATIONS.test(text)) text = "";
-      res.json(auto ? { text, language: String(data.language || "") } : { text });
+      res.json(auto ? { text, language: String(data.language || "") } : { text, ...(own ? { heard_by: "groq" } : {}) });
     } catch (err) {
       sendError(res, err, "transcribe");
     }

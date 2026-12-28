@@ -3,7 +3,8 @@
 // is set. EU servers. Any failure returns null, and the caller uses Groq's Whisper as before.
 // Docs read 2026-12-28: https://www.assemblyai.com/docs/sync-stt
 const MODEL = "universal-3-6-pro";
-const key = () => (process.env.ASSEMBLYAI_API_KEY || "").trim();
+// ASSEMBLYAI_API_KEY1 is the owner's name for it on Render. One key only: one account's credit is plenty for one person.
+const key = () => (process.env.ASSEMBLYAI_API_KEY || process.env.ASSEMBLYAI_API_KEY1 || "").trim();
 
 async function transcribe(wav, language) {
   if (!key()) return null;
