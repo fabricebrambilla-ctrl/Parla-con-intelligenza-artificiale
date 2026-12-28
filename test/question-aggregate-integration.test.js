@@ -112,6 +112,7 @@ test('a counter failure cannot prevent a validated voice question from being ans
     stats:{recordQuestionSubmission(){attempts++;throw Error('counter fixture failure');}},
     console:{error:value=>logs.push(value)},pickLang:()=> 'en',
     runChat:async()=>({text:'Still answered.',end:false}),I18N:{detectLang:()=> 'en'},
+    claude:{enabled:()=>false},privateAccess:{allowed:()=>false},
     logFailure(){throw Error('voice should not fail');},errorCode:()=>({error:'busy'}),
   });
   vm.runInContext(source.slice(start,end),context);

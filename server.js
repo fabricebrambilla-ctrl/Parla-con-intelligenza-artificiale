@@ -18,6 +18,8 @@ const deviceStats = require("./device-stats.js");
 const INSTRUCTIONS = require("./instructions.js");
 const appCapabilities = require("./public/app-capabilities.js");
 const qa = require("./synthetic-qa.js");
+const claude = require("./claude.js");
+const privateAccess = require("./private-access.js");
 const { ProviderKeys } = require("./provider-keys.js");
 const groqKeys = new ProviderKeys(["GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEY_3"]);
 const tavilyKeys = new ProviderKeys(["TAVILY_API_KEY", "TAVILY_API_KEY_3"]);
@@ -37,6 +39,8 @@ const SUMMARY_MODEL = process.env.GROQ_SUMMARY_MODEL || "openai/gpt-oss-20b";
 // (per minute or per day); each model has its own limits on Groq.
 const FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
 const STT_MODEL = process.env.GROQ_STT_MODEL || "whisper-large-v3-turbo";
+// The private user gets Groq's more accurate (slower) Whisper, on the same free key.
+const PRIVATE_STT_MODEL = process.env.GROQ_PRIVATE_STT_MODEL || "whisper-large-v3";
 // Compound was retired on 2026-09-21. Never call it, even if an old Render
 // environment variable still selects it. Other research models require opt-in.
 const configuredSearchModel = process.env.GROQ_SEARCH_MODEL || "";
@@ -184,7 +188,8 @@ app.use(stats.router);
 app.use(deviceStats.router);
 app.get("/instructions", renderLegal(INSTRUCTIONS));
 
-app.get("/", renderPage("index"));
+app.get("/", (req, res, next) => { if (privateAccess.allowed(req)) privateAccess.remember(res); next(); }, renderPage("index"));
+privateAccess.install(app, { page: renderPage("index"), lang: requestLang, htmlLang: (l) => I18N.META[l].html });
 // History is no longer saved; old links go to the main page.
 app.get("/history", (req, res) => res.redirect(301, I18N.LANGS.includes(req.query.lang) ? "/?lang=" + req.query.lang : "/"));
 app.get("/privacy", renderLegal(LEGAL.PRIVACY));
@@ -353,21 +358,29 @@ app.post(
 
       const form = new FormData();
       form.append("file", new Blob([buf], { type: "audio/wav" }), "speech.wav");
-      form.append("model", STT_MODEL);
       // Whisper takes only the language ("pt"), not the country: pt-BR is sent as "pt".
       if (!auto) form.append("language", pickLang(req.query.lang).split("-")[0]);
       if (["email","phone"].includes(req.query.format)) form.append("prompt",req.query.format==="email"?"Spelled email address, such as a_b-c@example.org.":"Telephone number, country code and individual digits.");
       form.append("response_format", "verbose_json");
       form.append("temperature", "0");
 
-      const signal = AbortSignal.timeout(20000);
-      const { response: r, data } = await groqKeys.run("audio:" + STT_MODEL, async (key) => {
-        qa.audio(wavSeconds(buf));
-        const response = await fetch(GROQ_URL + "/audio/transcriptions", {
-          method: "POST", headers: { Authorization: "Bearer " + key }, body: form, signal,
-        });
-        return { response, data: await response.json().catch(() => null) };
-      }, { primaryOnly: !!qa.current(), signal });
+      const listen = (model) => {
+        form.set("model", model);
+        const signal = AbortSignal.timeout(20000);
+        return groqKeys.run("audio:" + model, async (key) => {
+          qa.audio(wavSeconds(buf));
+          const response = await fetch(GROQ_URL + "/audio/transcriptions", {
+            method: "POST", headers: { Authorization: "Bearer " + key }, body: form, signal,
+          });
+          return { response, data: await response.json().catch(() => null) };
+        }, { primaryOnly: !!qa.current(), signal });
+      };
+      let heard = null;
+      if (!qa.current() && privateAccess.allowed(req)) {
+        try { heard = await listen(PRIVATE_STT_MODEL); } catch (err) { logFailure("transcribe (private)", err); }
+      }
+      if (!heard?.response.ok) heard = await listen(STT_MODEL);
+      const { response: r, data } = heard;
       if (!r.ok) throw providerError(r.status, data?.error?.message, "Groq STT");
 
       const segments = Array.isArray(data.segments) ? data.segments : null;
@@ -870,17 +883,68 @@ async function runChat(options) {
   return portugal(await runChatTurn(options), options.lang);
 }
 
+// One turn answered by Claude, for the private user only. Claude does its own searching and reading.
+async function claudeTurn({ lang, context, history, state, device, stop, onSearching }) {
+  let end = false, farewell = "", box = "", command = null, explanation = null;
+  let system = systemPrompt(lang, context);
+  if (state) system += "\nUser settings (data): " + JSON.stringify(state).slice(0, 1000);
+  if (device) system += "\n" + appCapabilities.description(device);
+  const own = TOOLS.map((t) => t.function).filter((f) => !["web_search", "read_page"].includes(f.name));
+  const runTool = (name, args) => {
+    if (name === "end_conversation") {
+      end = true;
+      farewell = forSpeech(args.farewell) || I18N.t(lang, "farewell");
+      return { ok: true };
+    }
+    if (name === "put_in_text_box") {
+      const text = String(args.text || "").trim().slice(0, 20000);
+      if (!text) return { error: "The text was empty." };
+      box = text;
+      return { ok: true, shown: "The text is now on the page under the heading Last answer, with a Copy button." };
+    }
+    if (name === "page_command") {
+      if (!appCapabilities.commands.includes(args.command)) return { error: "Unknown command." };
+      command = args.command;
+      return { ok: true, note: "The page does this right after your reply. Say only a short lead-in." };
+    }
+    if (name === "mark_explained") {
+      if (!["search", "privacy", "settings", "details", "instructions"].includes(args.process)) return { error: "Unavailable" };
+      explanation = { process: args.process, repeat: args.repeat === true };
+      return { ok: true };
+    }
+    if (name === "read_reference") return { text: references.read(args.topic, args.detailed === true) };
+    return { error: "Unknown tool." };
+  };
+  const reply = await claude.answer({
+    system, stop, onSearching, runTool,
+    // The conversation must open with the user; the page's own greeting may come first.
+    messages: history.slice(Math.max(0, history.findIndex((m) => m.role === "user"))),
+    tools: own.map((f) => ({ name: f.name, description: f.description, input_schema: f.parameters })),
+    done: () => end,
+  });
+  if (reply.refused) return { text: privateAccess.text(lang).refused, end: false };
+  return { text: forSpeech(reply.text) || farewell, end, ...(box ? { box } : {}), ...(command ? { command } : {}), ...(explanation ? { explanation } : {}) };
+}
+
 // One assistant turn, shared by the voice site and the agent API.
 // Calls the model, runs any tools, and returns { text, end, reading }.
 // `stop` (an AbortSignal) cancels it; `onSearching` is called once when a web search starts;
 // `agent` keeps the model's text as written instead of cleaning it for speech;
 // `reading` is the page being read aloud in parts, if any.
-async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null }) {
+async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null, premium = false }) {
   const cleaned = cleanMessages(history).slice(-20);
   const question = cleaned.filter(m => m.role === "user").at(-1)?.content || "";
   const action = unsupportedAction(question);
   if (action) return { text: I18N.t(lang, action), end: false };
   const plan = liveResearchPlan(cleaned);
+  if (premium) {
+    try { return await claudeTurn({ lang, context, history: cleaned, state, device, stop, onSearching }); }
+    catch (err) {
+      // Out of credit, over a limit or down: the free AI answers instead, so there is always an answer.
+      if (stop?.aborted) throw err;
+      logFailure("claude", err);
+    }
+  }
   if (plan.vaguePlace) return { text: I18N.t(lang, "askWeatherPlace"), end: false };
   let system = systemPrompt(lang, context, agent);
   if(typeof references!=="undefined"){const ref=references.match(question);if(ref)system+="\nReference: "+ref;}
@@ -1092,16 +1156,19 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
   }
   res.set({ "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" });
   const send = (obj) => res.write(JSON.stringify(qa.decorate(obj)) + "\n");
+  // Said once, even when the free AI takes over after Claude had started searching.
+  let searching = false;
   try {
     const lang = pickLang(req.body?.lang);
     const { text, end, reading, box, command, explanation } = await runChat({
       lang,
+      premium: claude.enabled() && !qa.current() && privateAccess.allowed(req),
       context: String(req.body?.context || "").slice(0, 2000),
       messages: history,
       reading: req.body?.reading,
       device: req.body?.device,
       state: req.body?.state,
-      onSearching: () => send({ type: "searching" }),
+      onSearching: () => { if (!searching) { searching = true; send({ type: "searching" }); } },
     });
     // The language the reply is actually written in, so the browser speaks it with a voice of
     // that language (the user may have asked for an answer in another language).
@@ -1171,6 +1238,8 @@ async function selfCheck() {
   console.log("check: Fish Audio key " + (process.env.FISH_API_KEY
     ? "is set: natural AI voice in all supported languages" + (fishVoice("en") || process.env.FISH_VOICE_IT ? "" : " (no FISH_VOICE chosen, using Fish Audio's default)")
     : (TTS_ENABLED ? "is missing: natural AI voice in English only (Groq Orpheus), device voice for the other languages" : "is missing: device voice for all languages")));
+  console.log("check: private page " + (!privateAccess.enabled ? "is off" : claude.enabled()
+    ? `is on, answered by ${claude.MODEL} (${claude.EFFORT} effort)` : "is on, but ANTHROPIC_API_KEY is missing: the free AI answers there"));
   if (!process.env.OWNER_NAME || !process.env.OWNER_EMAIL) {
     console.log("check: using the confirmed Fabrice Brambilla privacy contact where an owner override is unset.");
   }

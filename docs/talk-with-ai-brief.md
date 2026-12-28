@@ -422,6 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (private page): implemented, tested with stand-in services only, **no live Claude call made yet**. A secret address (`PRIVATE_PATH`, 24+ characters) plus a password (`PRIVATE_PASSWORD`, 12+ characters), both only in Render's environment, never in the repo. Unset = the page does not exist. The password is typed once per browser: a signed HttpOnly cookie remembers it for 400 days, renewed at each visit, and also applies on `/` in that browser. Changing either variable signs everyone out. For that browser `claude.js` answers with `ANTHROPIC_API_KEY` (`CLAUDE_MODEL`, default `claude-opus-5-6`; `CLAUDE_EFFORT` low/medium/high, default medium), using Anthropic's own web search and page reading, not Tavily. If Claude fails (no credit, outage), the free Groq/Tavily path answers. Speech recognition there uses `whisper-large-v3` on the existing free Groq key (`GROQ_PRIVATE_STT_MODEL`), with turbo as reserve; Claude has no speech-to-text. The password page tells the user that Anthropic receives the conversation text; `/privacy` is unchanged and does not name Anthropic. The site sets no spending cap: set one in the Claude Console. Public visitors, organization pages and the agent API never use the Claude key.
 - 2026-12-28 (remember microphone): implemented, awaiting real-user confirmation. New voice command, only when asked ("remember the microphone", "ricorda il microfono", etc., ten languages), also callable by the AI as page command `remember_microphone`. A page cannot make a browser remember a permission, so it speaks the steps that do: Chrome, Edge, Firefox and others: site information button next to the address (Shift+Tab from the address bar), Microphone, Allow; Safari on Mac: Safari menu, Settings for this website, Microphone, Allow; iPhone/iPad: Settings app, Safari, Microphone, Allow. Browsers can still reset permissions. Not listed in the spoken help (owner does not want unprompted microphone talk). Evidence: `docs/mic-remember-validation/` (before 3/3 failing, after 3/3, suite 368 passed, 3 skipped).
 
 - 2026-12-28 (keys): implemented, awaiting real-user confirmation. A lone Ctrl tap now ENDS the conversation (what Escape did); Escape no longer ends it (Escape still closes an open language or microphone list); the Alt+Shift+T shortcut is removed. Space starts the conversation from anywhere on the page when no conversation is running (the focused Start button keeps its native Space; links, buttons and text fields keep theirs). Pausing stays on the main button and the voice command "pause"; resume is by the button. Help, greeting, paused message, instructions page, accessibility page and the AI's capability description say this in all ten languages. Evidence: `docs/keys-validation/` (before 5/5 failing, after 5/5, full suite 365 passed, 3 skipped; Chromium: Alt+Shift+T nothing, Space starts, Escape nothing, Ctrl ends). Screen readers in browse mode may keep Space and Ctrl for themselves; the Start and End buttons remain.
@@ -571,6 +572,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (private page): secret, password-protected page answered by Claude for one user. Files: private-access.js, claude.js, server.js, package.json, package-lock.json (`@anthropic-ai/sdk`), test/private-access.test.js, test/question-aggregate-integration.test.js (fixture).
+
 2026-12-28 (remember microphone): voice/page command that speaks the browser's steps to allow the microphone permanently. Files: public/app.js, public/i18n.js, public/app-capabilities.js, test/remember-microphone.test.js, docs/mic-remember-validation/.
 
 2026-12-28 (keys): Ctrl ends the conversation, Escape no longer does, Alt+Shift+T removed, Space starts from the page; texts in ten languages. Supersedes the 2026-11-24 "lone Ctrl pauses" design. Files: public/app.js, public/i18n.js, public/app-capabilities.js, instructions.js, legal.js, test/ctrl-ends-space-starts.test.js, test/accessibility-feedback.test.js, docs/keys-validation/.
@@ -653,6 +656,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-28 (private page): Owner wants a better, paid Claude key used for **one specific user only**, behind a complicated address and a password typed **only once**. This is an exception to "free only"; everyone else stays on the free services.
 
 2026-12-28 (keys): Owner: "Control to stop the recording, just what Esc would do, make Control Esc and remove any command with Esc, and space bar to start, NEVER Alt+Shift+T." Replaces the 2026-11-24 lone-Ctrl pause. Agent kept Escape for closing open lists (accessibility convention), told the owner. Owner also asked for a command that makes the microphone permission remembered forever after one request.
 
