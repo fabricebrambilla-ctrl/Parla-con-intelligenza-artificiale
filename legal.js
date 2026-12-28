@@ -484,6 +484,7 @@ ACCESSIBILITY["pt-BR"] = {
 
 const POLICY_LINKS = [
   ["Groq", "https://groq.com/privacy-policy"],
+  ["AssemblyAI", "https://www.assemblyai.com/legal/privacy-policy"],
   ["Tavily", "https://tavily.com/privacy"],
   ["Render", "https://render.com/privacy"],
   ["Fish Audio", "https://fish.audio/privacy"],

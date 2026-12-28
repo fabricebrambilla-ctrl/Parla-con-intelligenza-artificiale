@@ -422,6 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (AssemblyAI option, private page only): assembly.js recognises speech with Universal-3.6 Pro on EU servers when `ASSEMBLYAI_API_KEY` is set on Render; otherwise, or if it fails, Groq Whisper as before. Tested with a stand-in only, no live call yet. $50 of free credit, no card; on the free plan AssemblyAI may train on the recordings and this cannot be switched off.
 - 2026-12-28 (hearing Italian better, private page): recognition is fixed to Italian on `whisper-large-v3`, then `whisper-large-v3-turbo`. A Groq key seen that day allowed only 100 recognitions a day per model. Stop-word checks use the turbo model only. A key press no longer cuts a hole in a sentence being recorded; Claude is told to work out misheard words. For everyone, sound is filtered properly before it is reduced to 16 kHz.
 - 2026-12-28 (Space only, private page): Space or the main button starts and, pressed again, ends the conversation. No pause and no Ctrl there. Stop words (`isStop` in public/app-capabilities.js: "stoppati", "basta", "smettila di parlare"...) silence the answer at once and the page keeps listening; they are also heard while an answer is being prepared. Its instructions come from own-pages.js. The public site is unchanged.
 - 2026-12-28 (Italian only): for the logged-in private user everything is Italian: page, speech recognition, answers and voice. The language and microphone buttons and voice commands are off there. The public site keeps them. Voice: the best Italian voice on the device (Edge's "Natural" voices sound best), or Fish Audio in Italian when `FISH_API_KEY` is set on Render (not set on 2026-12-28).
@@ -586,6 +587,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (AssemblyAI option): assembly.js, server.js, legal.js, tests.
+
 2026-12-28 (hearing Italian better): public/app.js, server.js, tests.
 
 2026-12-28 (Space only, stop words): public/app.js, public/app-capabilities.js, server.js, own-pages.js, tests.
@@ -701,6 +704,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-28: Owner wants a much better free Italian speech-to-text for the private page.
 
 2026-12-28 (Space only, private page): Owner wants, only there, Space to start and Space to stop, no Ctrl, no pause, and any Italian words asking to stop talking to stop the answer immediately.
 

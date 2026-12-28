@@ -15,6 +15,7 @@ const { brazilianForms, toPortugal } = require("./pt-pt.js");
 const TRACE_RESEARCH = process.env.TRACE_RESEARCH === "1";
 const INSTRUCTIONS = require("./instructions.js");
 const OWN_PAGES = require("./own-pages");
+const assembly = require("./assembly");
 const appCapabilities = require("./public/app-capabilities.js");
 const qa = require("./synthetic-qa.js");
 const claude = require("./claude.js");
@@ -377,6 +378,11 @@ app.post(
       // "auto": the language question, where we don't know the language yet.
       const own = !qa.current() && privateAccess.allowed(req); // always Italian
       const auto = !own && req.query.lang === "auto";
+
+      if (own) {
+        const words = await assembly.transcribe(buf, "it");
+        if (words !== null) return res.json({ text: words.replace(/\s+/g, " ").trim() });
+      }
 
       const form = new FormData();
       form.append("file", new Blob([buf], { type: "audio/wav" }), "speech.wav");
@@ -1302,6 +1308,7 @@ async function selfCheck() {
   console.log("check: Fish Audio key " + (process.env.FISH_API_KEY
     ? "is set: natural AI voice in all supported languages" + (fishVoice("en") || process.env.FISH_VOICE_IT ? "" : " (no FISH_VOICE chosen, using Fish Audio's default)")
     : (TTS_ENABLED ? "is missing: natural AI voice in English only (Groq Orpheus), device voice for the other languages" : "is missing: device voice for all languages")));
+  console.log("check: private speech recognition: " + (assembly.enabled() ? "AssemblyAI, then Groq" : "Groq (ASSEMBLYAI_API_KEY is not set)"));
   console.log("check: private page " + (!privateAccess.enabled ? "is off" : claude.enabled()
     ? `is on, answered by ${claude.MODEL} (${claude.EFFORT} effort)` : "is on, but CLAUDE_API_PAID_KEY is missing: the free AI answers there"));
   if (!process.env.OWNER_NAME || !process.env.OWNER_EMAIL) {
