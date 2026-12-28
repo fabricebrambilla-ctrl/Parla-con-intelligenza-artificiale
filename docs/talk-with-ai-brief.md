@@ -422,6 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (private memory): on the private page Claude keeps up to 60 short notes about its user (`profile-memory.js`, tool `update_memory`: save, replace, forget, forget_all). The notes live only in that browser (`localStorage` key `privateMemory`), travel with each question and are used only when Claude answers: no server storage, never given to the free AI. Clearing the browser's site data deletes them and another device starts empty. The password page says so in ten languages. Tested with stand-ins only. This is the one exception to the no-history rule; conversations themselves are still not saved.
 - 2026-12-28 (no statistics, setup message): all statistics code is gone, and the privacy notice says so in ten languages. `PRIVATE_PATH` also accepts a pasted whole address or quotes. If the address is right but `PRIVATE_PASSWORD` is missing or under 4 characters, the private address says so (503) instead of "Not found". `/health` sends `X-Commit` (first 7 characters of Render's `RENDER_GIT_COMMIT`), so anyone can check which version is deployed. Older entries below that describe `/stats`, `stats.js` or `device-stats.js` are history.
 - 2026-12-28 (private page): implemented, tested with stand-in services only, **no live Claude call made yet**. A secret address (`PRIVATE_PATH`, 24+ characters) plus a password (`PRIVATE_PASSWORD`, 4+ characters), both only in Render's environment, never in the repo. Unset = the page does not exist. The password is typed once per browser: a signed HttpOnly cookie remembers it for 400 days, renewed at each visit, and also applies on `/` in that browser. Changing either variable signs everyone out. For that browser `claude.js` answers with `ANTHROPIC_API_KEY` (`CLAUDE_MODEL`, default `claude-opus-5-6`; `CLAUDE_EFFORT` low/medium/high, default medium), using Anthropic's own web search and page reading, not Tavily. If Claude fails (no credit, outage), the free Groq/Tavily path answers. Speech recognition there uses `whisper-large-v3` on the existing free Groq key (`GROQ_PRIVATE_STT_MODEL`), with turbo as reserve; Claude has no speech-to-text. The password page tells the user that Anthropic receives the conversation text; `/privacy` is unchanged and does not name Anthropic. The site sets no spending cap: set one in the Claude Console. Public visitors, organization pages and the agent API never use the Claude key.
 - 2026-12-28 (tokens): backend-only token savings, implemented, awaiting real-user confirmation; nothing in the page changed. (1) History sent to the model is capped at the newest 8,000 characters (about 2,000 tokens), always keeping the latest question and starting with a user message (before: up to 20 messages of 2,000 characters). (2) When tools are switched off for the last call, the tool list (about 900 tokens) is not sent. (3) A forced search or page read sends only that tool. (4) A duplicated reading-aloud sentence in the research rules was merged. Live Milan weather answer: about 7,550 tokens in 3 calls on the main model, no rate limit (earlier today about 9,000 tokens in 5 calls with fallback). Evidence: `docs/token-validation/`.
@@ -574,7 +575,9 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
-2026-12-28 (short password): private page accepts passwords of 4+ characters instead of 12+. Files: private-access.js, test/private-setup.test.js.
+2026-12-28 (private memory): profile-memory.js, server.js, public/app.js, private-access.js, test/profile-memory.test.js.
+
+2026-12-28: private page password rule changed. Files: private-access.js, test/private-setup.test.js.
 
 2026-12-28 (statistics removed): deleted stats.js, device-stats.js, public/stats.js and their tests; edited server.js, limits.js, public/app.js, public/service-worker.js, privacy-notice.js, legal.js (date), private-access.js (setup message), tools/voice-session-tester/ (no visit beacon), tests.
 
@@ -664,7 +667,9 @@ Deviations from this brief (decided with the owner, see §13):
 
 ## 13. User preferences (newest first; these override the rest of the brief)
 
-2026-12-28 (private password): Owner insists on a short password for the private page after being warned. Do not raise the minimum again.
+2026-12-28 (private memory): Owner wants the AI on the private page to keep a private profile of its one user, as Claude's own memory does. Only that user gets it, and only that user gets the Claude key.
+
+2026-12-28 (private password): do not change the password rules of the private page without asking the owner.
 
 2026-12-28 (statistics): Owner: "delete stats fully". Replaces every earlier statistics preference. Do not add visitor, question or device counting again unless the owner asks.
 

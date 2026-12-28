@@ -9,7 +9,7 @@ const { TEXT } = require("../private-access.js");
 
 const PORT = 4871, FAKE = 4872, BASE = `http://127.0.0.1:${PORT}`;
 const SECRET = "/test-only-address-0123456789abcdef", PASSWORD = "test only password";
-let server, fake, claudeCalls = [], groqModels = [], script = [], logs = "";
+let server, fake, claudeCalls = [], groqModels = [], script = [], logs = "", groqRaw = "";
 
 const text = (t) => ({ type: "text", text: t });
 function sse(res, { content, stop = "end_turn", container }) {
@@ -47,7 +47,7 @@ before(async () => {
         groqModels.push(model);
         return model === "whisper-large-v3" && script.sttDown ? json(500, {}) : json(200, { text: "hello " + model });
       }
-      groqModels.push(JSON.parse(raw).model);
+      groqModels.push(JSON.parse(raw).model); groqRaw += raw;
       json(200, { choices: [{ message: { content: "Free answer." } }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
     });
   }).listen(FAKE);
@@ -68,8 +68,8 @@ beforeEach(() => { claudeCalls = []; groqModels = []; script = []; });
 const login = (password) => fetch(BASE + SECRET, { method: "POST", redirect: "manual", body: new URLSearchParams({ password }) });
 let saved;
 const cookie = async () => (saved ||= (await login(PASSWORD)).headers.get("set-cookie").split(";")[0]);
-async function chat(content, { cookie: c, headers = {}, lang = "en" } = {}) {
-  const r = await fetch(BASE + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json", ...(c ? { Cookie: c } : {}), ...headers }, body: JSON.stringify({ lang, messages: [{ role: "user", content }] }) });
+async function chat(content, { cookie: c, headers = {}, lang = "en", memory } = {}) {
+  const r = await fetch(BASE + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json", ...(c ? { Cookie: c } : {}), ...headers }, body: JSON.stringify({ lang, memory, messages: [{ role: "user", content }] }) });
   return (await r.text()).trim().split("\n").map((l) => JSON.parse(l));
 }
 
@@ -147,6 +147,25 @@ test("Claude can use the text box, and goodbye ends without a second paid call",
   assert.equal(bye.end, true);
   assert.equal(bye.text, "Goodbye!");
   assert.equal(claudeCalls.length, 1);
+});
+
+test("Claude's notes about the private user go to Claude only and come back changed", async () => {
+  script = [
+    { stop: "tool_use", content: [{ type: "tool_use", id: "m1", name: "update_memory", input: { action: "save", text: "Plays the piano" } }] },
+    { content: [text("I will remember that.")] },
+    { content: [text("Hello again.")] },
+  ];
+  const c = await cookie(), memory = ["Fixture note about opera"];
+  const out = (await chat("I play the piano", { cookie: c, memory })).at(-1);
+  assert.deepEqual(out.memory, ["Fixture note about opera", "Plays the piano"]);
+  assert.match(claudeCalls[0].body.system, /Fixture note about opera/);
+  assert.equal((await chat("Hi", { cookie: c, memory })).at(-1).memory, undefined);
+  groqRaw = "";
+  await chat("Hi", { cookie: c, memory }); // Claude is down: the free AI answers
+  const visitor = (await chat("Hi", { memory })).at(-1);
+  assert.equal(visitor.memory, undefined);
+  assert.ok(groqRaw.length > 0 && !groqRaw.includes("Fixture note"));
+  assert.ok(!logs.includes("Fixture note"));
 });
 
 test("without credit the free AI answers; a refusal is not passed on to it", async () => {

@@ -18,6 +18,7 @@ const appCapabilities = require("./public/app-capabilities.js");
 const qa = require("./synthetic-qa.js");
 const claude = require("./claude.js");
 const privateAccess = require("./private-access.js");
+const profileMemory = require("./profile-memory.js");
 const { ProviderKeys } = require("./provider-keys.js");
 const groqKeys = new ProviderKeys(["GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEY_3"]);
 const tavilyKeys = new ProviderKeys(["TAVILY_API_KEY", "TAVILY_API_KEY_3"]);
@@ -898,11 +899,13 @@ async function runChat(options) {
 }
 
 // One turn answered by Claude, for the private user only. Claude does its own searching and reading.
-async function claudeTurn({ lang, context, history, state, device, stop, onSearching }) {
+async function claudeTurn({ lang, context, history, state, device, stop, onSearching, memory }) {
+  let notes = profileMemory.clean(memory), remembered = false;
   let end = false, farewell = "", box = "", command = null, explanation = null;
   let system = systemPrompt(lang, context);
   if (state) system += "\nUser settings (data): " + JSON.stringify(state).slice(0, 1000);
   if (device) system += "\n" + appCapabilities.description(device);
+  system += profileMemory.prompt(notes);
   const own = TOOLS.map((t) => t.function).filter((f) => !["web_search", "read_page"].includes(f.name));
   const runTool = (name, args) => {
     if (name === "end_conversation") {
@@ -927,17 +930,23 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
       return { ok: true };
     }
     if (name === "read_reference") return { text: references.read(args.topic, args.detailed === true) };
+    if (name === "update_memory") {
+      const change = profileMemory.apply(notes, args);
+      notes = change.notes;
+      if (change.result.ok) remembered = true;
+      return change.result;
+    }
     return { error: "Unknown tool." };
   };
   const reply = await claude.answer({
     system, stop, onSearching, runTool,
     // The conversation must open with the user; the page's own greeting may come first.
     messages: history.slice(Math.max(0, history.findIndex((m) => m.role === "user"))),
-    tools: own.map((f) => ({ name: f.name, description: f.description, input_schema: f.parameters })),
+    tools: [...own.map((f) => ({ name: f.name, description: f.description, input_schema: f.parameters })), profileMemory.TOOL],
     done: () => end,
   });
   if (reply.refused) return { text: privateAccess.text(lang).refused, end: false };
-  return { text: forSpeech(reply.text) || farewell, end, ...(box ? { box } : {}), ...(command ? { command } : {}), ...(explanation ? { explanation } : {}) };
+  return { text: forSpeech(reply.text) || farewell, end, ...(box ? { box } : {}), ...(command ? { command } : {}), ...(explanation ? { explanation } : {}), ...(remembered ? { memory: notes } : {}) };
 }
 
 // One assistant turn, shared by the voice site and the agent API.
@@ -945,7 +954,7 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
 // `stop` (an AbortSignal) cancels it; `onSearching` is called once when a web search starts;
 // `agent` keeps the model's text as written instead of cleaning it for speech;
 // `reading` is the page being read aloud in parts, if any.
-async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null, premium = false }) {
+async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null, premium = false, memory = null }) {
   const recent = cleanMessages(history).slice(-20);
   const cleaned = capHistory(recent);
   const question = cleaned.filter(m => m.role === "user").at(-1)?.content || "";
@@ -953,7 +962,7 @@ async function runChatTurn({ lang, context = "", messages: history, stop = null,
   if (action) return { text: I18N.t(lang, action), end: false };
   const plan = liveResearchPlan(cleaned);
   if (premium) {
-    try { return await claudeTurn({ lang, context, history: recent, state, device, stop, onSearching }); }
+    try { return await claudeTurn({ lang, context, history: recent, state, device, stop, onSearching, memory }); }
     catch (err) {
       // Out of credit, over a limit or down: the free AI answers instead, so there is always an answer.
       if (stop?.aborted) throw err;
@@ -1170,7 +1179,7 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
   let searching = false;
   try {
     const lang = pickLang(req.body?.lang);
-    const { text, end, reading, box, command, explanation } = await runChat({
+    const { text, end, reading, box, command, explanation, memory } = await runChat({
       lang,
       premium: claude.enabled() && !qa.current() && privateAccess.allowed(req),
       context: String(req.body?.context || "").slice(0, 2000),
@@ -1178,13 +1187,14 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
       reading: req.body?.reading,
       device: req.body?.device,
       state: req.body?.state,
+      memory: req.body?.memory, // used for the private user only
       onSearching: () => { if (!searching) { searching = true; send({ type: "searching" }); } },
     });
     // The language the reply is actually written in, so the browser speaks it with a voice of
     // that language (the user may have asked for an answer in another language).
     // `reading`: the page being read aloud in parts; the browser sends it back with the next question.
     // `box`: long content to show as text on the page instead of reading it all out.
-    send({ type: "reply", text, end, lang: I18N.detectLang(text, lang), ai_generated: true, ...(explanation?{explanation}:{}), ...(reading ? { reading } : {}), ...(box ? { box } : {}), ...(command ? { command } : {}) });
+    send({ type: "reply", text, end, lang: I18N.detectLang(text, lang), ai_generated: true, ...(explanation?{explanation}:{}), ...(reading ? { reading } : {}), ...(box ? { box } : {}), ...(command ? { command } : {}), ...(memory ? { memory } : {}) });
     res.end();
   } catch (err) {
     logFailure("chat", err);

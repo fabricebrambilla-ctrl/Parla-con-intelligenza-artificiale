@@ -25,6 +25,17 @@
   // Conversations are never saved (owner's choice, 2026-10-24); delete what older versions saved.
   try { localStorage.removeItem("history"); } catch (e) {}
 
+  // The private page only: what Claude remembers about its user stays in this browser.
+  function privateMemory() {
+    if (member) return undefined;
+    try { var m = JSON.parse(get("privateMemory")); return Array.isArray(m) && m.length ? m : undefined; } catch (e) { return undefined; }
+  }
+  function keepPrivateMemory(m) {
+    if (member || !Array.isArray(m)) return;
+    if (m.length) set("privateMemory", JSON.stringify(m));
+    else try { localStorage.removeItem("privateMemory"); } catch (e) {}
+  }
+
   // ---------- language ----------
   // Links back from About and the legal pages carry the selected language.
   var urlLang = null;
@@ -1175,13 +1186,14 @@
 
       // If the assistant searches the web, say so instead of staying silent.
       var searching = Promise.resolve();
-      var r2 = await chat({ lang: lang, device: { os:device.os, browser:device.browser, major:device.major }, context: context, messages: transcript.slice(-20), reading: readingPage || undefined }, function () {
+      var r2 = await chat({ lang: lang, device: { os:device.os, browser:device.browser, major:device.major }, context: context, messages: transcript.slice(-20), reading: readingPage || undefined, memory: privateMemory() }, function () {
         if (my !== session) return;
         stopThinking();
         searching = say(tt("searching")).then(function () {
           if (my === session && state === "speaking" && !pendingTalk) { setState("processing"); startThinking(); }
         });
       });
+      keepPrivateMemory(r2.memory);
       await searching;
       stopThinking();
       if (my !== session) return;
