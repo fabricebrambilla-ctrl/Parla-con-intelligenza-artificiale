@@ -935,7 +935,8 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
   if (device) system += "\n" + appCapabilities.description(device, true);
   system += profileMemory.prompt(notes, inAccount) + `If asked which AI you are: Claude, made by Anthropic (model ${claude.MODEL}).\n` +
     "On this page always reply in Italian, whatever language the user speaks; give single words or sentences in another language only when asked to translate. " +
-    "The language and the microphone cannot be changed here: never offer it.\n";
+    "The language and the microphone cannot be changed here: never offer it. " +
+    "Speech recognition can mishear a request to stop talking (such as \"smettila\" or \"stoppati\"): if the message is probably that, reply only \"Va bene.\"\n";
   const own = TOOLS.map((t) => t.function).filter((f) => !["web_search", "read_page"].includes(f.name));
   const runTool = async (name, args) => {
     if (name === "end_conversation") {

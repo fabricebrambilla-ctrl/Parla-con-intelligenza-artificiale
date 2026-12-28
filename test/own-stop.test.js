@@ -5,7 +5,7 @@ const OWN=require('../own-pages'),INSTRUCTIONS=require('../instructions'),LEGAL=
 
 test('every listed phrase stops the answer; questions and other requests do not',()=>{
  for(const p of C.STOP_IT)assert.equal(C.isStop(p),true,p);
- for(const p of ['Stoppati!','Smettila di parlare, per favore.','Ok, basta così, grazie.','Basta, basta, basta!','Stai zitta adesso.','No, fermati!','Non parlare più.','Va bene, stop.'])assert.equal(C.isStop(p),true,p);
+ for(const p of ['Stoppati!','Smettila di parlare, per favore.','Ok, basta così, grazie.','Basta, basta, basta!','Stai zitta adesso.','No, fermati!','Non parlare più.','Va bene, stop.','Stop Party','Smetila di parlare.'])assert.equal(C.isStop(p),true,p);
  for(const p of ['','Grazie.','Sì.','Ok','Un caffè','A che ora si ferma il treno?','Basta un documento per viaggiare?','Come si dice stai zitto in inglese?','Ferma la musica','Quanto basta di sale','Arrivederci','Annulla la prenotazione'])assert.equal(C.isStop(p),false,p);
  assert.equal(C.isStop('il treno delle otto parte da stoppati',true),true);
  assert.equal(C.isStop('Come si dice smettila',true),false);
