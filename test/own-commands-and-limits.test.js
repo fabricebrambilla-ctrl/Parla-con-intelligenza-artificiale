@@ -18,7 +18,7 @@ const call = (name, args) => ({ tool_calls: [{ id: name, function: { name, argum
 
 test("the instructions list the page's commands, every site language, and what the assistant cannot do", () => {
   const prompt = turn([]).c.systemPrompt("en", "");
-  for (const words of ["change language", "show the last answer", "hide the last answer", "change microphone", "repeat", "goodbye"]) {
+  for (const words of ["change language", "show the last answer", "hide the last answer", "repeat", "goodbye"]) {
     assert.ok(prompt.includes(words), words);
   }
   for (const lang of I18N.LANGS) assert.ok(prompt.includes(I18N.META[lang].english), lang);
@@ -92,7 +92,8 @@ test("the spoken help names every page command, in every language, and each name
   for (const lang of I18N.ALL_LANGS) {
     const help = I18N.t(lang, "voiceHelp");
     for (const phrase of said[lang]) {
-      assert.ok(help.includes(phrase), `${lang}: help names "${phrase}"`);
+      // The last phrase, about the microphone, still works but is never mentioned (owner, 2026-12-28).
+      assert.equal(help.includes(phrase), phrase !== said[lang].at(-1), `${lang}: help and "${phrase}"`);
       assert.ok(c.voiceCommand(phrase), `${lang}: "${phrase}" is a command`);
     }
   }

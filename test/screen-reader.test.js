@@ -53,3 +53,10 @@ test("only the person's words reach the AI; an answer that JAWS cut off is said 
   await h.c.handleUtterance({}, undefined, "La risposta.");
   assert.deepEqual(h.events, ["said: La risposta.", "ready", "ready"]);
 });
+
+test("no instruction, help text or legal page tells anyone to change the microphone", () => {
+  const change = /change (?:the )?microphone|cambia (?:il )?microfono|chang\w* de microphone|смени(?:ть)? микрофон|换麦克风|マイクを(?:変更|切り替え)|(?:verander|wijzig) de microfoon|microfoon wijzigen|(?:mudar?|mude|trocar) (?:de|o) microfone/i;
+  for (const lang of I.ALL_LANGS) for (const k of ["greeting", "greetingTouch", "greetingShort", "greetingShortTouch", "voiceHelp", "voiceHelpTouch", "help", "helpTouch"]) assert.doesNotMatch(String(I.S[lang][k]), change, lang + "/" + k);
+  assert.doesNotMatch(JSON.stringify(require("../instructions.js")), change);
+  assert.doesNotMatch(JSON.stringify(require("../legal.js").ACCESSIBILITY), change);
+});

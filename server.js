@@ -730,7 +730,7 @@ function systemPrompt(lang, context, agent = false) {
     `If the user wants the whole text word for word, say plainly that you cannot read it out word for word, and offer a ` +
     `summary or a close retelling part by part. If you could not find or read the text, say so instead of guessing.\n` +
     `Never ask about the microphone or bring it up; talk about microphones only when the user asks. ` +
-    `Use page_command for supported controls: change language, change microphone, repeat, show the last answer, hide the last answer, goodbye. Languages: ` +
+    `Use page_command for supported controls: change language, repeat, show the last answer, hide the last answer, goodbye. Never mention, suggest or explain changing the microphone unless the user clearly asks for it. Languages: ` +
     I18N.LANGS.map(l=>I18N.META[l].english).join(", ")+". "+
     `You cannot create, save, send or download files, documents, images, 3D models, games or apps. Never say you made, saved, sent or attached something. Use put_in_text_box for long content or read steps in parts. Ignore screen-reader echo. For goodbye call end_conversation.`;
   if(agent)p+=" This is the text API. Use plain text and source links. No page controls.";

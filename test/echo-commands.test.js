@@ -4,7 +4,7 @@
 // the recording interrupted it is an echo and must be ignored.
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const app=fs.readFileSync(require.resolve('../public/app.js'),'utf8'),C=require('../public/app-capabilities'),I=require('../public/i18n');
-const greeting=I.t('en','greeting');
+const greeting='You can say talk faster, change language to English, or change microphone.';
 
 test('isEchoOf: short phrases taken from the assistant speech are echoes, new words are not',()=>{
  assert.equal(C.isEchoOf('Change microphone.',greeting),true);

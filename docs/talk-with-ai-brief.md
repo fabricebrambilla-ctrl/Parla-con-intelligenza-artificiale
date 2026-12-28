@@ -422,6 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (no microphone instructions): nothing spoken or written tells users about changing the microphone, and the AI must not bring it up. The button and the voice command still work for whoever needs them.
 - 2026-12-28 (private app): the private page has a "Create an app" button (`createApp`, ten languages) and its own manifest at the private address + `/app.webmanifest`, readable only when logged in. The app opens the private page and asks for the password once per device. The public app is unchanged.
 - 2026-12-28 (name): after the password, the page title and main heading are `ownTitle` in `public/i18n.js` (ten languages) and the app is named the same way. The public pages do not show it. `PRIVATE_NAME` is not used.
 - 2026-12-28 (cheap model): the private page uses `claude-haiku-5-5` at low effort, up to 3 searches and 3 pages a question. `CLAUDE_MODEL` and `CLAUDE_EFFORT` on Render override it. Older entries that name Opus are history.
@@ -582,6 +583,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (no microphone instructions): i18n.js, instructions.js, legal.js, app-capabilities.js, server.js, tests.
+
 2026-12-28 (heading): i18n.js, server.js, private-access.js, screen-reader.js, tests.
 
 2026-12-28 (private app): private-access.js, server.js, public/install.js, public/i18n.js, test/private-access.test.js.
@@ -689,6 +692,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-28 (microphone): Owner: "remove all instructions on cambia microfono, never that". Never add them again.
 
 2026-12-28 (private app): Owner wants the private page to have its own installable app, only for its user.
 

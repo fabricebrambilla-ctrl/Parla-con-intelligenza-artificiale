@@ -23,7 +23,7 @@ const ACCESSIBILITY = {
       ],
       [
         "使い方",
-        "自由に話してください。電車の時刻、レストラン、最新のニュースなどを聞けます。話しかけると私の声を中断できます。使い方をもう一度、または機能の説明を頼めます。もっと速く話して、日本語に切り替えて、マイクを変更してと言えます。 Ctrl で会話を終了できます。 メインボタンを使うか、一時停止と言ってください。"
+        "自由に話してください。電車の時刻、レストラン、最新のニュースなどを聞けます。話しかけると私の声を中断できます。使い方をもう一度、または機能の説明を頼めます。もっと速く話して、日本語に切り替えてと言えます。 Ctrl で会話を終了できます。 メインボタンを使うか、一時停止と言ってください。"
       ],
       [
         "使える音声コマンド",
@@ -31,7 +31,6 @@ const ACCESSIBILITY = {
           "「もう一度」：直前の回答を繰り返します。",
           "「言語を変更」または「英語に切り替えて」：言語を変更します。",
           "「最後の回答を表示」：最後の回答をページに文字で表示し、コピーボタンも表示します。「回答を非表示」で消せます。",
-          "「マイクを変更」：次のマイクに切り替えます。",
           "「ヘルプ」：使えるコマンドを聞きます。",
           "「さようなら」：会話を終了します。",
           "一時停止しました。ボタンで再開できます。"
@@ -71,7 +70,7 @@ const ACCESSIBILITY = {
       ],
       [
         "How to use it",
-        "Talk freely. Ask about train times, restaurants or the latest news. Speak to interrupt me. Ask me to repeat the instructions or explain any function. Say talk faster, change language to English, or change microphone. Press Ctrl to end the conversation. Use the main button or say pause."
+        "Talk freely. Ask about train times, restaurants or the latest news. Speak to interrupt me. Ask me to repeat the instructions or explain any function. Say talk faster, or change language to English. Press Ctrl to end the conversation. Use the main button or say pause."
       ],
       [
         "Things you can say",
@@ -79,7 +78,6 @@ const ACCESSIBILITY = {
           "“Repeat”: hear the last answer again.",
           "“Change language”, or for example “speak Italian”: switch language.",
           "“Show the last answer”: the last answer as text on the page, with a Copy button; “hide the answer” turns it off.",
-          "“Change microphone”: use the next microphone.",
           "“Help”: hear what you can say.",
           "“Goodbye”: end the conversation.",
           "Paused. Press the button to resume."
@@ -119,7 +117,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Come si usa",
-        "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente, parla italiano o cambia microfono. Premi Ctrl per terminare la conversazione. Usa il pulsante principale o di’ pausa."
+        "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente o parla italiano. Premi Ctrl per terminare la conversazione. Usa il pulsante principale o di’ pausa."
       ],
       [
         "Cosa puoi dire",
@@ -127,7 +125,6 @@ const ACCESSIBILITY = {
           "«Ripeti»: riascolti l'ultima risposta.",
           "«Cambia lingua», oppure per esempio «parla inglese»: cambi lingua.",
           "“Mostra l'ultima risposta”: l'ultima risposta come testo nella pagina, con un pulsante Copia; “nascondi la risposta” la disattiva.",
-          "“Cambia microfono”: usa il microfono successivo.",
           "«Aiuto»: senti cosa puoi dire.",
           "«Arrivederci»: termini la conversazione.",
           "In pausa. Premi il pulsante per riprendere."
@@ -167,7 +164,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Comment l'utiliser",
-        "Parlez librement. Demandez des horaires de train, des restaurants ou les dernières nouvelles. Parlez pour m’interrompre. Demandez-moi de répéter les instructions ou d’expliquer une fonction. Dites parle plus vite, parle français ou change de microphone. Appuyez sur Ctrl pour terminer la conversation. Utilisez le bouton principal ou dites pause."
+        "Parlez librement. Demandez des horaires de train, des restaurants ou les dernières nouvelles. Parlez pour m’interrompre. Demandez-moi de répéter les instructions ou d’expliquer une fonction. Dites parle plus vite ou parle français. Appuyez sur Ctrl pour terminer la conversation. Utilisez le bouton principal ou dites pause."
       ],
       [
         "Ce que vous pouvez dire",
@@ -175,7 +172,6 @@ const ACCESSIBILITY = {
           "« Répète » : réécouter la dernière réponse.",
           "« Changer de langue », ou par exemple « parle anglais » : changer de langue.",
           "« Affiche la dernière réponse » : la dernière réponse en texte sur la page, avec un bouton Copier ; « masque la réponse » la désactive.",
-          "« Changer de microphone » : utiliser le microphone suivant.",
           "« Aide » : entendre ce que vous pouvez dire.",
           "« Au revoir » : terminer la conversation.",
           "En pause. Appuyez sur le bouton pour reprendre."
@@ -215,7 +211,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Как се използва",
-        "Говорете свободно. Питайте за влакове, ресторанти или последните новини. Говорете, за да ме прекъснете. Поискайте да повторя инструкциите или да обясня функция. Кажете говори по-бързо, говори български или смени микрофона. Натиснете Ctrl, за да приключите разговора. Използвайте главния бутон или кажете пауза."
+        "Говорете свободно. Питайте за влакове, ресторанти или последните новини. Говорете, за да ме прекъснете. Поискайте да повторя инструкциите или да обясня функция. Кажете говори по-бързо или говори български. Натиснете Ctrl, за да приключите разговора. Използвайте главния бутон или кажете пауза."
       ],
       [
         "Какво можете да кажете",
@@ -223,7 +219,6 @@ const ACCESSIBILITY = {
           "„Повтори“: чувате отново последния отговор.",
           "„Смени езика“ или например „говори на английски“: сменяте езика.",
           "„Покажи последния отговор“: последният отговор като текст на страницата, с бутон Копирай; „скрий отговора“ го изключва.",
-          "„Смени микрофона“: използва следващия микрофон.",
           "„Помощ“: чувате какво можете да кажете.",
           "„Довиждане“: приключвате разговора.",
           "На пауза. Натиснете бутона, за да продължите."
@@ -263,7 +258,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Как пользоваться",
-        "Говорите свободно. Спрашивайте о поездах, ресторанах или последних новостях. Говорите, чтобы меня перебить. Попросите повторить инструкции или объяснить функцию. Скажите говори быстрее, говори по-русски или смени микрофон. Нажмите Ctrl, чтобы завершить разговор. Используйте главную кнопку или скажите пауза."
+        "Говорите свободно. Спрашивайте о поездах, ресторанах или последних новостях. Говорите, чтобы меня перебить. Попросите повторить инструкции или объяснить функцию. Скажите говори быстрее или говори по-русски. Нажмите Ctrl, чтобы завершить разговор. Используйте главную кнопку или скажите пауза."
       ],
       [
         "Что можно сказать",
@@ -271,7 +266,6 @@ const ACCESSIBILITY = {
           "«Повтори»: услышать последний ответ ещё раз.",
           "«Смени язык» или, например, «говори по-английски»: сменить язык.",
           "«Покажи последний ответ»: последний ответ текстом на странице, с кнопкой Копировать; «скрой ответ» выключает это.",
-          "«Сменить микрофон»: использовать следующий микрофон.",
           "«Помощь»: услышать, что можно сказать.",
           "«До свидания»: завершить разговор.",
           "Пауза. Нажмите кнопку, чтобы продолжить."
@@ -311,7 +305,7 @@ const ACCESSIBILITY = {
       ],
       [
         "如何使用",
-        "自由说话。可以询问火车时刻、餐厅或最新新闻。说话即可打断我。随时让我重复使用说明或解释功能。可以说说快一点、说中文或更换麦克风。 按 Ctrl 结束对话。 使用主按钮或说暂停。"
+        "自由说话。可以询问火车时刻、餐厅或最新新闻。说话即可打断我。随时让我重复使用说明或解释功能。可以说说快一点或说中文。 按 Ctrl 结束对话。 使用主按钮或说暂停。"
       ],
       [
         "您可以说的话",
@@ -319,7 +313,6 @@ const ACCESSIBILITY = {
           "“再说一遍”：重新听上一个回答。",
           "“换语言”，或者例如“说英语”：切换语言。",
           "“显示上一个回答”：把上一个回答作为文字显示在页面上，并有“复制”按钮；“隐藏回答”可以关闭。",
-          "“换麦克风”：使用下一个麦克风。",
           "“帮助”：听听您可以说什么。",
           "“再见”：结束对话。",
           "已暂停。按按钮继续。"
@@ -359,7 +352,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Hoe het werkt",
-        "Praat vrijuit. Vraag naar treintijden, restaurants of het laatste nieuws. Praat om mij te onderbreken. Vraag mij de instructies te herhalen of een functie uit te leggen. Zeg praat sneller, spreek Nederlands of verander de microfoon. Druk op Ctrl om het gesprek te beëindigen. Gebruik de hoofdknop of zeg pauze."
+        "Praat vrijuit. Vraag naar treintijden, restaurants of het laatste nieuws. Praat om mij te onderbreken. Vraag mij de instructies te herhalen of een functie uit te leggen. Zeg praat sneller of spreek Nederlands. Druk op Ctrl om het gesprek te beëindigen. Gebruik de hoofdknop of zeg pauze."
       ],
       [
         "Wat je kunt zeggen",
@@ -367,7 +360,6 @@ const ACCESSIBILITY = {
           "“Herhaal”: hoor het laatste antwoord nog een keer.",
           "“Taal wijzigen”, of bijvoorbeeld “spreek Engels”: wissel van taal.",
           "“Laatste antwoord tonen”: het laatste antwoord als tekst op de pagina, met een knop Kopiëren; “verberg het antwoord” zet dit weer uit.",
-          "“Microfoon wijzigen”: gebruik de volgende microfoon.",
           "“Help”: hoor wat je kunt zeggen.",
           "“Tot ziens”: beëindig het gesprek.",
           "Gepauzeerd. Druk op de knop om verder te gaan."
@@ -407,7 +399,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Como usar",
-        "Fale à vontade. Pergunte por horários de comboios, restaurantes ou notícias atuais. Fale para me interromper. Peça para repetir as instruções ou explicar uma função. Diga fala mais depressa, fala português ou muda o microfone. Prima Ctrl para terminar a conversa. Use o botão principal ou diga pausa."
+        "Fale à vontade. Pergunte por horários de comboios, restaurantes ou notícias atuais. Fale para me interromper. Peça para repetir as instruções ou explicar uma função. Diga fala mais depressa ou fala português. Prima Ctrl para terminar a conversa. Use o botão principal ou diga pausa."
       ],
       [
         "O que pode dizer",
@@ -415,7 +407,6 @@ const ACCESSIBILITY = {
           "“Repete”: ouvir de novo a última resposta.",
           "“Mudar de língua”, ou por exemplo “fala inglês”: mudar de língua.",
           "“Mostra a última resposta”: a última resposta como texto na página, com um botão Copiar; “esconde a resposta” desliga-o.",
-          "“Mudar de microfone”: usar o microfone seguinte.",
           "“Ajuda”: ouvir o que pode dizer.",
           "“Adeus”: terminar a conversa.",
           "Em pausa. Prima o botão para retomar."
@@ -457,7 +448,7 @@ ACCESSIBILITY["pt-BR"] = {
     ],
     [
       "Como usar",
-      "Fale à vontade. Pergunte sobre horários de trens, restaurantes ou notícias atuais. Fale para me interromper. Peça para repetir as instruções ou explicar uma função. Diga fale mais rápido, fale português ou mude o microfone. Pressione Ctrl para encerrar a conversa. Use o botão principal ou diga pausa."
+      "Fale à vontade. Pergunte sobre horários de trens, restaurantes ou notícias atuais. Fale para me interromper. Peça para repetir as instruções ou explicar uma função. Diga fale mais rápido ou fale português. Pressione Ctrl para encerrar a conversa. Use o botão principal ou diga pausa."
     ],
     [
       "O que pode dizer",
@@ -465,7 +456,6 @@ ACCESSIBILITY["pt-BR"] = {
         "“Repete”: ouvir de novo a última resposta.",
         "“Mudar de língua”, ou por exemplo “fala inglês”: mudar de língua.",
         "“Mostra a última resposta”: a última resposta como texto na página, com um botão Copiar; “esconde a resposta” desliga-o.",
-        "“Mudar de microfone”: usar o microfone seguinte.",
         "“Ajuda”: ouvir o que pode dizer.",
         "“Adeus”: terminar a conversa.",
         "Em pausa. Pressione o botão para continuar."
