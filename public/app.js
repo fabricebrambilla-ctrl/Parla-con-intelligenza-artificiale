@@ -973,12 +973,21 @@
            "repita as instruções", "o que é que posso dizer", "como funciona", "como é que funciona"]
   };
   // Commands the assistant can ask the page to carry out (server tool page_command).
-  var PAGE_COMMANDS = { choose_language: "ask", show_last_answer: "show", change_microphone: "mic", list_microphones: "mics", speed_up: "faster", slow_down: "slower", pause: "pause", resume: "resume", read_footer: "page:footer", repeat_instructions: "help", install_app: "install", read_privacy: "page:privacy", read_terms: "page:terms", read_about: "page:about", read_accessibility: "page:accessibility", read_instructions: "page:instructions" };
+  var PAGE_COMMANDS = { choose_language: "ask", show_last_answer: "show", change_microphone: "mic", list_microphones: "mics", remember_microphone: "remembermic", speed_up: "faster", slow_down: "slower", pause: "pause", resume: "resume", read_footer: "page:footer", repeat_instructions: "help", install_app: "install", read_privacy: "page:privacy", read_terms: "page:terms", read_about: "page:about", read_accessibility: "page:accessibility", read_instructions: "page:instructions" };
   COMMANDS.resume = ["resume", "riprendi", "reprends", "продължи", "продолжить", "继续", "再開", "hervatten", "retomar"];
   COMMANDS.pause = ["pause", "pausa", "пауза", "暂停", "一時停止", "pauze", "pausar"];
   COMMANDS.faster = ["talk faster", "speak faster", "parla più velocemente", "parla più veloce", "parle plus vite", "говори по-бързо", "говори быстрее", "说快一点", "もっと速く話して", "praat sneller", "fala mais depressa", "fale mais rápido", "fale mais depressa"];
   COMMANDS.slower = ["talk slower", "speak slower", "parla più lentamente", "parle plus lentement", "говори по-бавно", "говори медленнее", "说慢一点", "もっとゆっくり話して", "praat langzamer", "fala mais devagar", "fale mais devagar"];
   COMMANDS.mics = ["list microphones", "elenca i microfoni", "liste les microphones", "списък с микрофони", "список микрофонов", "列出麦克风", "マイクの一覧", "microfoons weergeven", "lista os microfones"];
+  // Asked for only (2026-12-28 owner): the steps that make the browser allow the microphone from now on.
+  COMMANDS.remembermic = ["remember the microphone", "remember microphone", "remember my microphone", "always allow the microphone", "keep the microphone allowed",
+    "ricorda il microfono", "ricorda il permesso del microfono", "consenti sempre il microfono",
+    "mémorise le microphone", "retiens le microphone", "autorise toujours le microphone",
+    "запомни микрофона", "винаги разрешавай микрофона", "запомни микрофон", "всегда разрешай микрофон",
+    "记住麦克风", "始终允许麦克风", "マイクを記憶して", "マイクを常に許可",
+    "onthoud de microfoon", "sta de microfoon altijd toe",
+    "lembra o microfone", "memoriza o microfone", "permite sempre o microfone",
+    "lembre do microfone", "lembre o microfone", "sempre permita o microfone"];
   COMMANDS.install = ["install the app", "installa l'app", "installe l'application", "инсталирай приложението", "установи приложение", "安装应用", "アプリをインストール", "installeer de app", "instala a aplicação", "instale o aplicativo", "instala o aplicativo"];
   var POLITE = /^(ok|okay|oké|please|per favore|s'il te plaît|s'il vous plaît|моля|пожалуйста|请|alsjeblieft|alstublieft|por favor) | (please|per favore|s'il te plaît|s'il vous plaît|моля|пожалуйста|alsjeblieft|alstublieft|por favor)$/g;
 
@@ -1026,6 +1035,10 @@
       var target = mics.find(function(m) { return m.label.toLowerCase() === cmd.slice(4); });
       if (target) { chooseMic(target); closeMic(); await ensureMic(); reply = tt("micNow") + " " + target.label; }
       else reply = tt("micOnlyOne");
+    }
+    else if (cmd === "remembermic") {
+      var apple = device.os === "iPhone" || device.os === "iPad" || device.browser === "Safari";
+      reply = tt(apple ? "micRememberApple" : "micRemember");
     }
     else if (cmd === "install") { reply = window.requestAppInstall ? window.requestAppInstall(lang) : tt("installLabel"); }
     else if(typeof member!=="undefined" && member && cmd==="page:privacy")reply=document.body.dataset.welcome;
