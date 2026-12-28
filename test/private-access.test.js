@@ -157,6 +157,7 @@ test("Claude's notes about the private user go to Claude only and come back chan
   ];
   const c = await cookie(), memory = ["Fixture note about opera"];
   const out = (await chat("I play the piano", { cookie: c, memory })).at(-1);
+  assert.equal(out.answered_by, "claude-opus-5-6");
   assert.deepEqual(out.memory, ["Fixture note about opera", "Plays the piano"]);
   assert.match(claudeCalls[0].body.system, /Fixture note about opera/);
   assert.equal((await chat("Hi", { cookie: c, memory })).at(-1).memory, undefined);
@@ -169,7 +170,10 @@ test("Claude's notes about the private user go to Claude only and come back chan
 });
 
 test("without credit the free AI answers; a refusal is not passed on to it", async () => {
-  assert.equal((await chat("Hello there", { cookie: await cookie() })).at(-1).text, "Free answer.");
+  const free = (await chat("Hello there", { cookie: await cookie() })).at(-1);
+  assert.equal(free.text, "Free answer.");
+  assert.match(free.answered_by, /^free AI, because Claude failed: HTTP \d{3}/);
+  assert.equal((await chat("Hello there")).at(-1).answered_by, undefined);
   groqModels = [];
   script = [{ stop: "refusal", content: [] }];
   assert.equal((await chat("Something", { cookie: await cookie(), lang: "it" })).at(-1).text, TEXT.it.refused);

@@ -422,6 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (who answered): replies to the logged-in private user carry `answered_by`: the Claude model, or `free AI` and why Claude did not answer (key missing, or the error). Public replies never carry it.
 - 2026-12-28 (private memory): on the private page Claude keeps up to 60 short notes about its user (`profile-memory.js`, tool `update_memory`: save, replace, forget, forget_all). The notes live only in that browser (`localStorage` key `privateMemory`), travel with each question and are used only when Claude answers: no server storage, never given to the free AI. Clearing the browser's site data deletes them and another device starts empty. The password page says so in ten languages. Tested with stand-ins only. This is the one exception to the no-history rule; conversations themselves are still not saved.
 - 2026-12-28 (no statistics, setup message): all statistics code is gone, and the privacy notice says so in ten languages. `PRIVATE_PATH` also accepts a pasted whole address or quotes. If the address is right but `PRIVATE_PASSWORD` is missing or under 4 characters, the private address says so (503) instead of "Not found". `/health` sends `X-Commit` (first 7 characters of Render's `RENDER_GIT_COMMIT`), so anyone can check which version is deployed. Older entries below that describe `/stats`, `stats.js` or `device-stats.js` are history.
 - 2026-12-28 (private page): implemented, tested with stand-in services only, **no live Claude call made yet**. A secret address (`PRIVATE_PATH`, 24+ characters) plus a password (`PRIVATE_PASSWORD`, 4+ characters), both only in Render's environment, never in the repo. Unset = the page does not exist. The password is typed once per browser: a signed HttpOnly cookie remembers it for 400 days, renewed at each visit, and also applies on `/` in that browser. Changing either variable signs everyone out. For that browser `claude.js` answers with `ANTHROPIC_API_KEY` (`CLAUDE_MODEL`, default `claude-opus-5-6`; `CLAUDE_EFFORT` low/medium/high, default medium), using Anthropic's own web search and page reading, not Tavily. If Claude fails (no credit, outage), the free Groq/Tavily path answers. Speech recognition there uses `whisper-large-v3` on the existing free Groq key (`GROQ_PRIVATE_STT_MODEL`), with turbo as reserve; Claude has no speech-to-text. The password page tells the user that Anthropic receives the conversation text; `/privacy` is unchanged and does not name Anthropic. The site sets no spending cap: set one in the Claude Console. Public visitors, organization pages and the agent API never use the Claude key.
@@ -574,6 +575,8 @@ Deviations from this brief (decided with the owner, see §13):
 - Not yet tested with real JAWS/NVDA/VoiceOver or on real laptop speakers (§10 still to do).
 
 ### Change log (add an entry after every push to `main`)
+
+2026-12-28 (who answered): `answered_by` for the private user; spaces or quotes around `ANTHROPIC_API_KEY` are ignored; Claude is told its own name. Files: server.js, claude.js, test/private-access.test.js.
 
 2026-12-28 (private memory): profile-memory.js, server.js, public/app.js, private-access.js, test/profile-memory.test.js.
 

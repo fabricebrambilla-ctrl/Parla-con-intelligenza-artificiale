@@ -10,15 +10,23 @@ const TIMEOUT_MS = 120000;
 const MAX_ROUNDS = 6;
 
 let client;
-const enabled = () => !!String(process.env.ANTHROPIC_API_KEY || "").trim();
+// Spaces or quotes pasted into Render around the key are ignored.
+const key = () => String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["']+|["']+$/g, "").trim();
+const enabled = () => !!key();
 // ANTHROPIC_BASE_URL (read by the SDK) can point tests at a stand-in service.
-const api = () => (client ||= new Anthropic({ maxRetries: 1, timeout: TIMEOUT_MS }));
+const api = () => (client ||= new Anthropic({ apiKey: key(), maxRetries: 1, timeout: TIMEOUT_MS }));
 
 const RULES =
   "\nResearch: use web_search, then web_fetch on the best official page, whenever the answer may have changed or you are not " +
   "certain. Give the actual answer, the source's name and its date. Never send the user to a website: they cannot look at it. " +
   "If sources disagree or you could not find it, say so. For timetables check the direction and the day before giving a time. " +
   "Do not read web addresses aloud unless asked. Write plain spoken sentences: no markdown, tables or citation marks.";
+
+// Why Claude did not answer, for the private user only: never the key or the question.
+function reason(err = {}) {
+  const detail = String(err.error?.error?.message || err.name || "failed").replace(/sk-ant-[\w-]+/g, "[key]").slice(0, 300);
+  return (Number.isInteger(err.status) ? `HTTP ${err.status}: ` : "") + detail;
+}
 
 const isServerResult = (b) => /_tool_result$/.test(b.type);
 
@@ -85,4 +93,4 @@ async function answer({ system, messages: history, tools, runTool, stop = null, 
   throw new Error("Claude did not finish");
 }
 
-module.exports = { answer, enabled, finalText, MODEL, EFFORT };
+module.exports = { reason, answer, enabled, finalText, MODEL, EFFORT };

@@ -905,7 +905,7 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
   let system = systemPrompt(lang, context);
   if (state) system += "\nUser settings (data): " + JSON.stringify(state).slice(0, 1000);
   if (device) system += "\n" + appCapabilities.description(device);
-  system += profileMemory.prompt(notes);
+  system += profileMemory.prompt(notes) + `If asked which AI you are: Claude, made by Anthropic (model ${claude.MODEL}).\n`;
   const own = TOOLS.map((t) => t.function).filter((f) => !["web_search", "read_page"].includes(f.name));
   const runTool = (name, args) => {
     if (name === "end_conversation") {
@@ -954,7 +954,7 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
 // `stop` (an AbortSignal) cancels it; `onSearching` is called once when a web search starts;
 // `agent` keeps the model's text as written instead of cleaning it for speech;
 // `reading` is the page being read aloud in parts, if any.
-async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null, premium = false, memory = null }) {
+async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null, premium = false, memory = null, onAnswerer = () => {} }) {
   const recent = cleanMessages(history).slice(-20);
   const cleaned = capHistory(recent);
   const question = cleaned.filter(m => m.role === "user").at(-1)?.content || "";
@@ -962,11 +962,16 @@ async function runChatTurn({ lang, context = "", messages: history, stop = null,
   if (action) return { text: I18N.t(lang, action), end: false };
   const plan = liveResearchPlan(cleaned);
   if (premium) {
-    try { return await claudeTurn({ lang, context, history: recent, state, device, stop, onSearching, memory }); }
+    try {
+      const reply = await claudeTurn({ lang, context, history: recent, state, device, stop, onSearching, memory });
+      onAnswerer(claude.MODEL);
+      return reply;
+    }
     catch (err) {
       // Out of credit, over a limit or down: the free AI answers instead, so there is always an answer.
       if (stop?.aborted) throw err;
       logFailure("claude", err);
+      onAnswerer("free AI, because Claude failed: " + claude.reason(err));
     }
   }
   if (plan.vaguePlace) return { text: I18N.t(lang, "askWeatherPlace"), end: false };
@@ -1179,9 +1184,13 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
   let searching = false;
   try {
     const lang = pickLang(req.body?.lang);
+    // Only the private user is told which AI answered and why Claude did not.
+    const isPrivate = privateAccess.allowed(req);
+    let answeredBy = claude.enabled() ? "free AI" : "free AI, because ANTHROPIC_API_KEY is missing";
     const { text, end, reading, box, command, explanation, memory } = await runChat({
       lang,
-      premium: claude.enabled() && !qa.current() && privateAccess.allowed(req),
+      premium: claude.enabled() && !qa.current() && isPrivate,
+      onAnswerer: (who) => { answeredBy = who; },
       context: String(req.body?.context || "").slice(0, 2000),
       messages: history,
       reading: req.body?.reading,
@@ -1194,7 +1203,7 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
     // that language (the user may have asked for an answer in another language).
     // `reading`: the page being read aloud in parts; the browser sends it back with the next question.
     // `box`: long content to show as text on the page instead of reading it all out.
-    send({ type: "reply", text, end, lang: I18N.detectLang(text, lang), ai_generated: true, ...(explanation?{explanation}:{}), ...(reading ? { reading } : {}), ...(box ? { box } : {}), ...(command ? { command } : {}), ...(memory ? { memory } : {}) });
+    send({ type: "reply", text, end, lang: I18N.detectLang(text, lang), ai_generated: true, ...(explanation?{explanation}:{}), ...(reading ? { reading } : {}), ...(box ? { box } : {}), ...(command ? { command } : {}), ...(memory ? { memory } : {}), ...(isPrivate ? { answered_by: answeredBy } : {}) });
     res.end();
   } catch (err) {
     logFailure("chat", err);
