@@ -60,15 +60,15 @@ test("the next visit requests exactly the saved microphone", async () => {
   assert.deepEqual(h.said, []);
 });
 
-test("an unplugged saved microphone falls back to the default and says so once, keeping the saved choice", async () => {
+test("an unplugged saved microphone falls back to the default silently, keeping the saved choice", async () => {
   const h = harness({ saved: { micDeviceId: "headset-id", micDeviceLabel: "USB headset" }, devices: [BUILT_IN] });
   await h.c.ensureMic();
   assert.deepEqual(h.requests, ["headset-id", "default"]);
-  assert.deepEqual(h.said, [I.t("en", "micFallback")]);
+  assert.deepEqual(h.said, [], "2026-12-28 owner: no unprompted microphone comments");
   assert.equal(h.values.micDeviceId, "headset-id", "the choice returns when the microphone is plugged in again");
   h.c.closeMic();
   await h.c.ensureMic();
-  assert.equal(h.said.length, 1, "said once per conversation, not on every turn");
+  assert.equal(h.said.length, 0, "never said, on any turn");
 });
 
 test("a browser that only renamed the device ID does not announce a fallback", async () => {

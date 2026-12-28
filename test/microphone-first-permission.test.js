@@ -91,24 +91,23 @@ function start(saved = {}, state = "prompt") {
   return { c, events, values };
 }
 
-test("first visit: the voice says what to choose before the browser asks", async () => {
+// 2026-12-28 owner: the assistant never asks about the microphone. The browser's own prompt and the
+// focused on-screen explanation (openMic) remain; the voice no longer says "choose Allow".
+test("first visit: the voice does not ask about the microphone before the browser asks", async () => {
   const f = start();
   await f.c.startConversation();
-  assert.equal(f.events[0][0], "say");
-  assert.match(f.events[0][1], /Remember this decision/);
-  assert.equal(f.events[1][0], "microphone");
-  assert.ok(f.values.micPermissionGuide);
+  const spoken = f.events.filter(e => e[0] === "say").map(e => e[1]).join(" ");
+  assert.doesNotMatch(spoken, /asks for the microphone|need the microphone|Allow/i);
+  assert.ok(f.events.some(e => e[0] === "microphone"), "the microphone is still requested");
 });
 
-test("a returning user who already heard the guide hears one short line", async () => {
+test("a returning user is not told about the microphone either", async () => {
   const first = start(); await first.c.startConversation();
   const f = start({ ...first.values, langChosen: "1" });
   await f.c.startConversation();
-  const spoken = f.events[0][1];
-  assert.match(spoken, /choose Allow/);
-  assert.equal(spoken.split(I.t("en", "micShortFirefox")).length - 1, 1, "one short browser-specific line");
+  const spoken = f.events.filter(e => e[0] === "say").map(e => e[1]).join(" ");
+  assert.doesNotMatch(spoken, /asks for the microphone|need the microphone|Allow/i);
   assert.doesNotMatch(spoken, /outside services/, "return visit does not repeat the privacy notice");
-  assert.doesNotMatch(spoken, /Tab or Shift/);
 });
 
 test("a blocked microphone: the exact steps are spoken, then shown, and the microphone is never opened", async () => {

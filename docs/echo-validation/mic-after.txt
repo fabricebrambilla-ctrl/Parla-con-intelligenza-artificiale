@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: the explanation is focused and the screen reader gets time before the browser prompt opens
+ok 1 - the explanation is focused and the screen reader gets time before the browser prompt opens
+  ---
+  duration_ms: 8.210165
+  type: 'test'
+  ...
+# Subtest: allowed, blocked and not asked yet are told apart, also where the browser cannot be asked
+ok 2 - allowed, blocked and not asked yet are told apart, also where the browser cannot be asked
+  ---
+  duration_ms: 4.238617
+  type: 'test'
+  ...
+# Subtest: an allowed microphone opens at once: no explanation, no focus move, no pause
+ok 3 - an allowed microphone opens at once: no explanation, no focus move, no pause
+  ---
+  duration_ms: 2.381766
+  type: 'test'
+  ...
+# Subtest: what to choose is named per browser, and nothing is promised that a site cannot do
+ok 4 - what to choose is named per browser, and nothing is promised that a site cannot do
+  ---
+  duration_ms: 4.740714
+  type: 'test'
+  ...
+# Subtest: first visit: the voice does not ask about the microphone before the browser asks
+ok 5 - first visit: the voice does not ask about the microphone before the browser asks
+  ---
+  duration_ms: 3.303096
+  type: 'test'
+  ...
+# Subtest: a returning user is not told about the microphone either
+ok 6 - a returning user is not told about the microphone either
+  ---
+  duration_ms: 2.236374
+  type: 'test'
+  ...
+# Subtest: a blocked microphone: the exact steps are spoken, then shown, and the microphone is never opened
+ok 7 - a blocked microphone: the exact steps are spoken, then shown, and the microphone is never opened
+  ---
+  duration_ms: 1.092686
+  type: 'test'
+  ...
+# Subtest: organization outage stops before microphone permission or the greeting
+ok 8 - organization outage stops before microphone permission or the greeting
+  ---
+  duration_ms: 1.3002
+  type: 'test'
+  ...
+# Subtest: the first successful permission saves the microphone's device ID and name
+ok 9 - the first successful permission saves the microphone's device ID and name
+  ---
+  duration_ms: 6.755935
+  type: 'test'
+  ...
+# Subtest: the next visit requests exactly the saved microphone
+ok 10 - the next visit requests exactly the saved microphone
+  ---
+  duration_ms: 1.492763
+  type: 'test'
+  ...
+# Subtest: an unplugged saved microphone falls back to the default silently, keeping the saved choice
+ok 11 - an unplugged saved microphone falls back to the default silently, keeping the saved choice
+  ---
+  duration_ms: 1.717332
+  type: 'test'
+  ...
+# Subtest: a browser that only renamed the device ID does not announce a fallback
+ok 12 - a browser that only renamed the device ID does not announce a fallback
+  ---
+  duration_ms: 1.101123
+  type: 'test'
+  ...
+# Subtest: the microphone list is built only from devices whose names are readable (after permission)
+ok 13 - the microphone list is built only from devices whose names are readable (after permission)
+  ---
+  duration_ms: 2.382464
+  type: 'test'
+  ...
+# Subtest: "change microphone" moves to the next microphone, saves it and reopens with it
+ok 14 - "change microphone" moves to the next microphone, saves it and reopens with it
+  ---
+  duration_ms: 4.578483
+  type: 'test'
+  ...
+# Subtest: the spoken command is recognised in every language and is not sent to the assistant
+ok 15 - the spoken command is recognised in every language and is not sent to the assistant
+  ---
+  duration_ms: 2.751661
+  type: 'test'
+  ...
+# Subtest: the page has a Change microphone button and list, hidden until microphones are known
+ok 16 - the page has a Change microphone button and list, hidden until microphones are known
+  ---
+  duration_ms: 0.646509
+  type: 'test'
+  ...
+# Subtest: the system prompt tells the assistant never to ask about the microphone
+ok 17 - the system prompt tells the assistant never to ask about the microphone
+  ---
+  duration_ms: 0.973655
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110.399003

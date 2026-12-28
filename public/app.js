@@ -480,14 +480,10 @@
     chooseMic(next);
     return next;
   }
-  // Opens the microphone and, once per conversation, says that the default one is in use.
+  // Opens the microphone. A missing saved microphone falls back to the default silently
+  // (2026-12-28 owner: no unprompted microphone comments).
   async function ensureMic() {
-    for (var attempt = 0; attempt < 2 && !stream; attempt++) {
-      await openMic();
-      if (!micFallbackNotice || micFallbackSaid) return;
-      micFallbackSaid = true;
-      await say(tt("micFallback"));   // on iPhone, speaking releases the microphone: open it again
-    }
+    if (!stream) await openMic();
   }
 
   // ---------- first microphone permission ----------
@@ -1277,7 +1273,9 @@
     // user who already heard that hears one short line.
     var micAsk = permissionState !== "granted";
     var firstMicGuide = micAsk && get("micPermissionGuide") !== "2026-11-23";
-    var micWords = micAsk ? micShortText() : "";
+    // 2026-12-28 owner: the voice never asks about the microphone. The browser prompt and the focused
+    // on-screen explanation (openMic) remain for screen readers.
+    var micWords = "";
     var disclosure = (firstPrivacyNotice ? tt("aiDisclosure") + " " + tt("agreeSpoken") : "") + (micWords ? " " + micWords : "");
     if(typeof member!=="undefined" && member)disclosure=document.body.dataset.welcome+" "+disclosure;
     var disclosureInterrupted = disclosure.trim() ? await say(disclosure) : false;

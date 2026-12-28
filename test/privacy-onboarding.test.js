@@ -55,7 +55,8 @@ test("all six notices name the Swiss operator and distinguish aggregate counts f
 
 test("microphone guide finishes before browser permission, and repeats after a failed request",async()=>{
   const f=start();await f.c.startConversation();
-  assert.match(f.events[0][1], /choose Allow/);
+  // 2026-12-28 owner: the voice never asks about the microphone (was: "choose Allow").
+  assert.doesNotMatch(f.events.filter(e=>e[0]==="say").map(e=>e[1]).join(" "), /choose Allow/);
   assert.equal(f.values.micPermissionGuide,"2026-11-23");
   const denied=start();denied.c.ensureMic=async()=>{throw Error("denied");};
   denied.c.micErrorKey=()=>"errMicDenied";denied.c.announce=()=>{};
@@ -63,9 +64,9 @@ test("microphone guide finishes before browser permission, and repeats after a f
 });
 test("known guide is not repeated and touch guidance precedes the browser prompt",async()=>{
   const returning=start({micPermissionGuide:"2026-11-23"});await returning.c.startConversation();
-  assert.match(returning.events[0][1],/choose Allow/);
+  assert.doesNotMatch(returning.events.filter(e=>e[0]==="say").map(e=>e[1]).join(" "),/choose Allow/);
   const touch=start();touch.c.IS_TOUCH=true;await touch.c.startConversation();
-  assert.match(touch.events[0][1],/choose Allow/);
+  assert.doesNotMatch(touch.events.filter(e=>e[0]==="say").map(e=>e[1]).join(" "),/choose Allow/);
   const canceled=start({},true);await canceled.c.startConversation();assert.equal(canceled.values.micPermissionGuide,undefined);
 });
 
@@ -77,9 +78,8 @@ for (const state of ["granted", "prompt", "denied", "unknown"]) {
     await f.c.startConversation();
     assert.equal(f.events.some(e=>e[0]==="microphone"), state !== "denied");
     if(state==="denied") assert.deepEqual(errors,["errMicDenied"]);
-    // Not allowed yet: one short line for a returning user; allowed: no microphone words.
-    else assert.equal(f.events[0][1].includes("Remember this decision"),state!=="granted");
-    if(state!=="denied") assert.doesNotMatch(f.events[0][1],/Tab or Shift/);
+    // 2026-12-28 owner: no spoken microphone words in any permission state (was: one short line).
+    else assert.doesNotMatch(f.events.filter(e=>e[0]==="say").map(e=>e[1]).join(" "),/Remember this decision|choose Allow/);
   });
 }
 test("granted permission skips guide even on a fresh visit",async()=>{
