@@ -16,7 +16,7 @@ before(async()=>{
       modelCalls++;
       const b=JSON.parse(raw);
       data={usage:{prompt_tokens:100,completion_tokens:50,total_tokens:150},
-        choices:[{message:b.tool_choice==="none"?{content:"Fixture spoken answer."}:{content:"",tool_calls:[
+        choices:[{message:(!b.tools||b.tool_choice==="none")?{content:"Fixture spoken answer."}:{content:"",tool_calls:[
           {id:"one",type:"function",function:{name:"web_search",arguments:'{"query":"one"}'}},
           {id:"two",type:"function",function:{name:"web_search",arguments:'{"query":"two"}'}}]}}]};
     }else if(req.url==="/search"){searches++;data={results:[{title:"Fixture",url:"https://example.org",content:"test"}]};}

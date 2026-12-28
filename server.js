@@ -731,11 +731,10 @@ const READING_RULES =
     `A journey planner where you type a start and an end returns nothing useful through read_page; use the operator's published ` +
     `timetable page or PDF instead (read_page lists useful links found on a page). If you truly cannot get the answer, say which ` +
     `pages you tried and what you could not find. ` +
-    `Long pages: read_page gives only the relevant part of a page. To read a long article aloud, or to answer all the questions ` +
-    `of a study article, call read_page with part 1 and answer only the questions in that part, then part 2, and so on. ` +
-    `To read a long article aloud, call read_page with part 1, ` +
-    `retell that part closely and completely in plain spoken words, then ask "Shall I continue?" in the user's language, and go ` +
-    `on with the next part when the user agrees. `;
+    `Long pages: read_page gives only the relevant part of a page. To answer all the questions of a study article, call ` +
+    `read_page with part 1 and answer only the questions in that part, then part 2, and so on. To read a long article aloud, ` +
+    `call read_page with part 1, retell that part closely and completely in plain spoken words, then ask "Shall I continue?" ` +
+    `in the user's language, and go on with the next part when the user agrees. `;
 
 // Model source markers such as "【0†text】" or "【3†L10-L15】" (the dagger marks a citation).
 function withoutCitations(text) {
@@ -757,6 +756,22 @@ function cleanMessages(list) {
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
     .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
     .filter((m) => m.content.trim());
+}
+
+// Groq's free tier allows 8,000 tokens per minute per account, and every model call of an answer
+// re-sends the history. Keep the newest messages up to about 2,000 tokens; the latest question is
+// always kept, and the kept part starts with a user message.
+const HISTORY_CHARS = 8000;
+function capHistory(list) {
+  const kept = [];
+  let total = 0;
+  for (let i = list.length - 1; i >= 0; i--) {
+    total += list[i].content.length;
+    if (kept.length && total > HISTORY_CHARS) break;
+    kept.unshift(list[i]);
+  }
+  while (kept.length > 1 && kept[0].role !== "user") kept.shift();
+  return kept;
 }
 
 // Recognizable current-information requests must not silently skip research.
@@ -876,7 +891,7 @@ async function runChat(options) {
 // `agent` keeps the model's text as written instead of cleaning it for speech;
 // `reading` is the page being read aloud in parts, if any.
 async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null }) {
-  const cleaned = cleanMessages(history).slice(-20);
+  const cleaned = capHistory(cleanMessages(history).slice(-20));
   const question = cleaned.filter(m => m.role === "user").at(-1)?.content || "";
   const action = unsupportedAction(question);
   if (action) return { text: I18N.t(lang, action), end: false };
@@ -938,10 +953,15 @@ async function runChatTurn({ lang, context = "", messages: history, stop = null,
     // is used. A forced search or page read needs well under 100 tokens, so it asks for less.
     const forced = mustSearch || mustRead;
     try {
-      data = await groqAnswer({ ...base, ...(forced ? { max_completion_tokens: 400 } : {}), tools: TOOLS, tool_choice: mustSearch
+      const toolChoice = mustSearch
         ? { type: "function", function: { name: "web_search" } }
         : round === ROUNDS - 1 || qa.lastModelCall() || unusable >= 2 ? "none"
-        : mustRead ? { type: "function", function: { name: "read_page" } } : "auto" }, stop, waitBudget);
+        : mustRead ? { type: "function", function: { name: "read_page" } } : "auto";
+      // With tools switched off, the tool list (about 900 tokens) is not sent at all.
+      data = await groqAnswer({ ...base, ...(forced ? { max_completion_tokens: 400 } : {}),
+        // A forced call can only use that one tool, so only its description is sent.
+        ...(toolChoice === "none" ? {} : { tools: typeof toolChoice === "object"
+          ? TOOLS.filter(t => t.function.name === toolChoice.function.name) : TOOLS, tool_choice: toolChoice }) }, stop, waitBudget);
     } catch (err) {
       // A malformed tool call, or the model wanted a different tool than the one required
       // (after poor search results it may want to search again instead of reading a page).

@@ -1,0 +1,378 @@
+TAP version 13
+# Subtest: conversation history sent to the model is capped, newest messages kept
+not ok 1 - conversation history sent to the model is capped, newest messages kept
+  ---
+  duration_ms: 2.013441
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/token-budget.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'c.capHistory is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/token-budget.test.js:10:15)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: the research rules no longer repeat the "read a long article aloud" sentence
+not ok 2 - the research rules no longer repeat the "read a long article aloud" sentence
+  ---
+  duration_ms: 0.926237
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/token-budget.test.js:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/token-budget.test.js:20:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: when tools are switched off for the last call, the tool list is not sent
+not ok 3 - when tools are switched off for the last call, the tool list is not sent
+  ---
+  duration_ms: 267.021676
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/token-budget.test.js:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    no tool list on the final call
+    + actual - expected
+    
+    + [
+    +   {
+    +     function: {
+    +       description: 'Mark a process after explaining it, or remember a declined repeat.',
+    +       name: 'mark_explained',
+    +       parameters: {
+    +         properties: {
+    +           process: {
+    +             enum: [
+    +               'search',
+    +               'privacy',
+    +               'settings',
+    +               'details',
+    +               'instructions'
+    +             ],
+    +             type: 'string'
+    +           },
+    +           repeat: {
+    +             type: 'boolean'
+    +           }
+    +         },
+    +         required: [
+    +           'process',
+    +           'repeat'
+    +         ],
+    +         type: 'object'
+    +       }
+    +     },
+    +     type: 'function'
+    +   },
+    +   {
+    +     function: {
+    +       description: 'Read instructions, settings, privacy or limits for this page.',
+    +       name: 'read_reference',
+    +       parameters: {
+    +         properties: {
+    +           detailed: {
+    +             type: 'boolean'
+    +           },
+    +           topic: {
+    +             enum: [
+    +               'instructions',
+    +               'settings',
+    +               'privacy',
+    +               'limits'
+    +             ],
+    +             type: 'string'
+    +           }
+    +         },
+    +         required: [
+    +           'topic'
+    +         ],
+    +         type: 'object'
+    +       }
+    +     },
+    +     type: 'function'
+    +   },
+    +   {
+    +     function: {
+    +       description: 'Search the internet for current, real information. Use it for recent events, products, prices, research, organisations, assistive technology and inventions for blind people, or anything you are not sure about.',
+    +       name: 'web_search',
+    +       parameters: {
+    +         properties: {
+    +           query: {
+    +             description: 'The search query.',
+    +             type: 'string'
+    +           }
+    +         },
+    +         required: [
+    +           'query'
+    +         ],
+    +         type: 'object'
+    +       }
+    +     },
+    +     type: 'function'
+    +   },
+    +   {
+    +     function: {
+    +       description: 'Open a web page (or a PDF) and get its text, so you can give the real answer instead of sending the user to a website. Use it after web_search on the best one or two official pages. It returns the part of the page that matters for the question, plus useful links on that page (for example the published timetable). Only when the user asks to have a whole article or page read aloud: pass part 1, then 2, and so on.',
+    +       name: 'read_page',
+    +       parameters: {
+    +         properties: {
+    +           focus: {
+    +             description: 'What to look for on the page, for example station names, a line, a date or a product.',
+    +             type: 'string'
+    +           },
+    +           part: {
+    +             description: 'Leave this out for questions. Only for reading a whole article aloud: which part to read, starting at 1.',
+    +             type: 'integer'
+    +           },
+    +           url: {
+    +             description: 'The page address, taken from the search results or from the links of a page already read.',
+    +             type: 'string'
+    +           }
+    +         },
+    +         required: [
+    +           'url'
+    +         ],
+    +         type: 'object'
+    +       }
+    +     },
+    +     type: 'function'
+    +   },
+    +   {
+    +     function: {
+    +       description: 'Put long content (step-by-step instructions, code, a list, a recipe, a table of times) as plain text on the page, under the heading "Last answer", after the Talk button, where a screen reader can read it line by line and copy it. Then say in one or two sentences what it contains and where it is. Never say you put something there without calling this.',
+    +       name: 'put_in_text_box',
+    +       parameters: {
+    +         properties: {
+    +           text: {
+    +             description: 'The full content as plain text, one step or item per line. No markdown symbols.',
+    +             type: 'string'
+    +           }
+    +         },
+    +         required: [
+    +           'text'
+    +         ],
+    +         type: 'object'
+    +       }
+    +     },
+    +     type: 'function'
+    +   },
+    +   {
+    +     function: {
+    +       description: "Carry out one of the page's own commands right after your reply: open the spoken list of languages, show the last answer as text, or switch to the next microphone. Say only a short lead-in, the page does the rest.",
+    +       name: 'page_command',
+    +       parameters: {
+    +         properties: {
+    +           command: {
+    +             enum: [
+    +               'choose_language',
+    +               'show_last_answer',
+    +               'change_microphone',
+    +               'list_microphones',
+    +               'remember_microphone',
+    +               'speed_up',
+    +               'slow_down',
+    +               'pause',
+    +               'resume',
+    +               'read_footer',
+    +               'repeat_instructions',
+    +               'install_app',
+    +               'read_privacy',
+    +               'read_terms',
+    +               'read_about',
+    +               'read_accessibility',
+    +               'read_instructions'
+    +             ],
+    +             type: 'string'
+    +           }
+    +         },
+    +         required: [
+    +           'command'
+    +         ],
+    +         type: 'object'
+    +       }
+    +     },
+    +     type: 'function'
+    +   },
+    +   {
+    +     function: {
+    +       description: 'End the conversation when the user says goodbye, stop, or that they are finished.',
+    +       name: 'end_conversation',
+    +       parameters: {
+    +         properties: {
+    +           farewell: {
+    +             description: "A very short, warm goodbye in the user's language.",
+    +             type: 'string'
+    +           }
+    +         },
+    +         type: 'object'
+    +       }
+    +     },
+    +     type: 'function'
+    +   }
+    + ]
+    - undefined
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual:
+    0:
+      type: 'function'
+      function:
+        name: 'mark_explained'
+        description: 'Mark a process after explaining it, or remember a declined repeat.'
+        parameters:
+          type: 'object'
+          properties:
+            process:
+              type: 'string'
+              enum:
+                0: 'search'
+                1: 'privacy'
+                2: 'settings'
+                3: 'details'
+                4: 'instructions'
+            repeat:
+              type: 'boolean'
+          required:
+            0: 'process'
+            1: 'repeat'
+    1:
+      type: 'function'
+      function:
+        name: 'read_reference'
+        description: 'Read instructions, settings, privacy or limits for this page.'
+        parameters:
+          type: 'object'
+          properties:
+            topic:
+              type: 'string'
+              enum:
+                0: 'instructions'
+                1: 'settings'
+                2: 'privacy'
+                3: 'limits'
+            detailed:
+              type: 'boolean'
+          required:
+            0: 'topic'
+    2:
+      type: 'function'
+      function:
+        name: 'web_search'
+        description: 'Search the internet for current, real information. Use it for recent events, products, prices, research, organisations, assistive technology and inventions for blind people, or anything you are not sure about.'
+        parameters:
+          type: 'object'
+          properties:
+            query:
+              type: 'string'
+              description: 'The search query.'
+          required:
+            0: 'query'
+    3:
+      type: 'function'
+      function:
+        name: 'read_page'
+        description: 'Open a web page (or a PDF) and get its text, so you can give the real answer instead of sending the user to a website. Use it after web_search on the best one or two official pages. It returns the part of the page that matters for the question, plus useful links on that page (for example the published timetable). Only when the user asks to have a whole article or page read aloud: pass part 1, then 2, and so on.'
+        parameters:
+          type: 'object'
+          properties:
+            url:
+              type: 'string'
+              description: 'The page address, taken from the search results or from the links of a page already read.'
+            focus:
+              type: 'string'
+              description: 'What to look for on the page, for example station names, a line, a date or a product.'
+            part:
+              type: 'integer'
+              description: 'Leave this out for questions. Only for reading a whole article aloud: which part to read, starting at 1.'
+          required:
+            0: 'url'
+    4:
+      type: 'function'
+      function:
+        name: 'put_in_text_box'
+        description: 'Put long content (step-by-step instructions, code, a list, a recipe, a table of times) as plain text on the page, under the heading "Last answer", after the Talk button, where a screen reader can read it line by line and copy it. Then say in one or two sentences what it contains and where it is. Never say you put something there without calling this.'
+        parameters:
+          type: 'object'
+          properties:
+            text:
+              type: 'string'
+              description: 'The full content as plain text, one step or item per line. No markdown symbols.'
+          required:
+            0: 'text'
+    5:
+      type: 'function'
+      function:
+        name: 'page_command'
+        description: "Carry out one of the page's own commands right after your reply: open the spoken list of languages, show the last answer as text, or switch to the next microphone. Say only a short lead-in, the page does the rest."
+        parameters:
+          type: 'object'
+          properties:
+            command:
+              type: 'string'
+              enum:
+                0: 'choose_language'
+                1: 'show_last_answer'
+                2: 'change_microphone'
+                3: 'list_microphones'
+                4: 'remember_microphone'
+                5: 'speed_up'
+                6: 'slow_down'
+                7: 'pause'
+                8: 'resume'
+                9: 'read_footer'
+                10: 'repeat_instructions'
+                11: 'install_app'
+                12: 'read_privacy'
+                13: 'read_terms'
+                14: 'read_about'
+                15: 'read_accessibility'
+                16: 'read_instructions'
+          required:
+            0: 'command'
+    6:
+      type: 'function'
+      function:
+        name: 'end_conversation'
+        description: 'End the conversation when the user says goodbye, stop, or that they are finished.'
+        parameters:
+          type: 'object'
+          properties:
+            farewell:
+              type: 'string'
+              description: "A very short, warm goodbye in the user's language."
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/token-budget.test.js:41:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 369.262849
