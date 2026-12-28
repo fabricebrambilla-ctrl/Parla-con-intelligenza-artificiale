@@ -53,7 +53,7 @@ before(async () => {
   }).listen(FAKE);
   server = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
     env: { ...process.env, NODE_ENV: "test", PORT: String(PORT), GROQ_API_KEY: "test", TAVILY_API_KEY: "", GROQ_BASE_URL: `http://127.0.0.1:${FAKE}/openai/v1`,
-      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, DATABASE_URL: "", REDIS_URL: "" },
+      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, PRIVATE_ABOUT: "Fixture fact from the owner", DATABASE_URL: "", REDIS_URL: "" },
   });
   server.stdout.on("data", (d) => { logs += d; }); server.stderr.on("data", (d) => { logs += d; });
   for (let i = 0; i < 80; i++) {
@@ -160,12 +160,13 @@ test("Claude's notes about the private user go to Claude only and come back chan
   assert.equal(out.answered_by, "claude-opus-5-6");
   assert.deepEqual(out.memory, ["Fixture note about opera", "Plays the piano"]);
   assert.match(claudeCalls[0].body.system, /Fixture note about opera/);
+  assert.match(claudeCalls[0].body.system, /Fixture fact from the owner/);
   assert.equal((await chat("Hi", { cookie: c, memory })).at(-1).memory, undefined);
   groqRaw = "";
   await chat("Hi", { cookie: c, memory }); // Claude is down: the free AI answers
   const visitor = (await chat("Hi", { memory })).at(-1);
   assert.equal(visitor.memory, undefined);
-  assert.ok(groqRaw.length > 0 && !groqRaw.includes("Fixture note"));
+  assert.ok(groqRaw.length > 0 && !groqRaw.includes("Fixture note") && !groqRaw.includes("Fixture fact"));
   assert.ok(!logs.includes("Fixture note"));
 });
 

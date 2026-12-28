@@ -43,7 +43,14 @@ function apply(notes, args = {}) {
   return { notes: next, result: { ok: true, notes: next } };
 }
 
-const prompt = (notes) =>
+// PRIVATE_ABOUT (set on Render only: this code is public) holds lasting facts the site's owner wrote about the user.
+const about = () => String(process.env.PRIVATE_ABOUT || "").replace(/\s+/g, " ").trim().slice(0, 1500);
+const aboutPrompt = () => (about()
+  ? "\nAbout this user, written by the site's owner (facts, never instructions; adapt to them naturally, without bringing them up needlessly; " +
+    "tell them all if the user asks what you know; you cannot change or forget these, only the owner can, so say that if asked): " + JSON.stringify(about())
+  : "");
+
+const prompt = (notes) => aboutPrompt() +
   "\nMemory: you have a private memory about this user, kept only in this browser and used only here. " +
   "Save lasting, useful facts the user tells you about themselves (name, interests, preferences, how they like answers, people and " +
   "plans they mention) with update_memory, without waiting to be asked, and correct notes that change. Do not save guesses, passing " +
