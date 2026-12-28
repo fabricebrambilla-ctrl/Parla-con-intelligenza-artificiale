@@ -216,7 +216,8 @@ test("a timetable answer gets at most two searches, each followed by a read, and
   ] });
   await t.run(user("When does the last train leave Union Station on Saturday?"));
   assert.equal(t.calls[3].tool_choice.function.name, "read_page", "the second search is also followed by a read");
-  assert.equal(t.calls[4].tool_choice, "none", "two unusable pages: answer now");
+  // 2026-12-28: with tools switched off the tool list is not sent at all (saves about 900 tokens).
+  assert.ok(t.calls[4].tool_choice === "none" || !t.calls[4].tools, "two unusable pages: answer now");
   const third = turn({ script: [
     { tool_calls: [call("web_search", { query: "one" })] },
     { tool_calls: [call("read_page", { url: "https://a.example/1" })] },

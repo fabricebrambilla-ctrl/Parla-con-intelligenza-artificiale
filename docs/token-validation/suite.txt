@@ -1,0 +1,2269 @@
+
+> talk-with-ai@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: light theme text and active controls retain readable contrast
+ok 1 - light theme text and active controls retain readable contrast
+  ---
+  duration_ms: 1.316865
+  type: 'test'
+  ...
+# Subtest: light focus outline is visible against the page background
+ok 2 - light focus outline is visible against the page background
+  ---
+  duration_ms: 0.209808
+  type: 'test'
+  ...
+# Subtest: dark theme text and active controls retain readable contrast
+ok 3 - dark theme text and active controls retain readable contrast
+  ---
+  duration_ms: 0.205995
+  type: 'test'
+  ...
+# Subtest: dark focus outline is visible against the page background
+ok 4 - dark focus outline is visible against the page background
+  ---
+  duration_ms: 0.097807
+  type: 'test'
+  ...
+# Subtest: microphone explanation receives focus before the browser permission request; grant restores Talk
+ok 5 - microphone explanation receives focus before the browser permission request; grant restores Talk
+  ---
+  duration_ms: 12.654002
+  type: 'test'
+  ...
+# Subtest: denial clears guidance and selects actionable recovery
+ok 6 - denial clears guidance and selects actionable recovery
+  ---
+  duration_ms: 4.226213
+  type: 'test'
+  ...
+# Subtest: granted permission does not repeat guidance
+ok 7 - granted permission does not repeat guidance
+  ---
+  duration_ms: 1.732998
+  type: 'test'
+  ...
+# Subtest: ending while prompt is pending stops late microphone stream
+ok 8 - ending while prompt is pending stops late microphone stream
+  ---
+  duration_ms: 1.676946
+  type: 'test'
+  ...
+# Subtest: permission completion preserves an explicit user focus change
+ok 9 - permission completion preserves an explicit user focus change
+  ---
+  duration_ms: 1.686263
+  type: 'test'
+  ...
+# Subtest: Firefox returning permission focus to the document restores Talk, not an empty guidance node
+ok 10 - Firefox returning permission focus to the document restores Talk, not an empty guidance node
+  ---
+  duration_ms: 1.952769
+  type: 'test'
+  ...
+# Subtest: a delayed Firefox document-focus return waits until the browser prompt has closed
+ok 11 - a delayed Firefox document-focus return waits until the browser prompt has closed
+  ---
+  duration_ms: 2.60673
+  type: 'test'
+  ...
+# Subtest: focus restoration waits while the browser permission prompt owns focus
+ok 12 - focus restoration waits while the browser permission prompt owns focus
+  ---
+  duration_ms: 3.148106
+  type: 'test'
+  ...
+# Subtest: denial waits for window return without taking focus from the browser prompt
+ok 13 - denial waits for window return without taking focus from the browser prompt
+  ---
+  duration_ms: 2.030277
+  type: 'test'
+  ...
+# Subtest: a window return preserves focus explicitly moved away from the explanation
+ok 14 - a window return preserves focus explicitly moved away from the explanation
+  ---
+  duration_ms: 2.069766
+  type: 'test'
+  ...
+# Subtest: ending during the prompt defers restoration; an old result cannot steal newer session focus
+ok 15 - ending during the prompt defers restoration; an old result cannot steal newer session focus
+  ---
+  duration_ms: 1.834743
+  type: 'test'
+  ...
+# Subtest: a late permission query cannot show or focus explanation after cancellation
+ok 16 - a late permission query cannot show or focus explanation after cancellation
+  ---
+  duration_ms: 1.440899
+  type: 'test'
+  ...
+# Subtest: an unfocused page never pulls focus back to show the explanation
+ok 17 - an unfocused page never pulls focus back to show the explanation
+  ---
+  duration_ms: 1.658382
+  type: 'test'
+  ...
+# Subtest: old permission result cannot close a new session microphone
+ok 18 - old permission result cannot close a new session microphone
+  ---
+  duration_ms: 1.898264
+  type: 'test'
+  ...
+# Subtest: old permission completion cannot clear or refocus a newer pending explanation
+ok 19 - old permission completion cannot clear or refocus a newer pending explanation
+  ---
+  duration_ms: 3.811278
+  type: 'test'
+  ...
+# Subtest: all languages and HTML expose permission guidance and shortcut
+ok 20 - all languages and HTML expose permission guidance and shortcut
+  ---
+  duration_ms: 0.666565
+  type: 'test'
+  ...
+# Subtest: changing the page language keeps About and legal links in that language
+ok 21 - changing the page language keeps About and legal links in that language
+  ---
+  duration_ms: 1.132039
+  type: 'test'
+  ...
+# Subtest: an allowlisted return-link language wins over browser preferences; invalid values stay out
+ok 22 - an allowlisted return-link language wins over browser preferences; invalid values stay out
+  ---
+  duration_ms: 3.048363
+  type: 'test'
+  ...
+# Mon, 28 Dec 2026 17:59:02 GMT router deprecated handlers that are Promise-like are deprecated, use a native Promise instead at node_modules/router/lib/route.js:157:13
+# Subtest: expired API chats cannot be read even if no new chat triggers a sweep
+ok 23 - expired API chats cannot be read even if no new chat triggers a sweep
+  ---
+  duration_ms: 85.93102
+  type: 'test'
+  ...
+# Subtest: periodic cleanup removes idle chats without incoming requests
+ok 24 - periodic cleanup removes idle chats without incoming requests
+  ---
+  duration_ms: 24.868832
+  type: 'test'
+  ...
+# Subtest: full busy chat store rejects creation rather than exceeding its capacity
+ok 25 - full busy chat store rejects creation rather than exceeding its capacity
+  ---
+  duration_ms: 27.734416
+  type: 'test'
+  ...
+# Subtest: the main page does not mention the agent API
+ok 26 - the main page does not mention the agent API
+  ---
+  duration_ms: 237.929569
+  type: 'test'
+  ...
+# Subtest: GET /api/agent describes the API
+ok 27 - GET /api/agent describes the API
+  ---
+  duration_ms: 16.855552
+  type: 'test'
+  ...
+# Subtest: create, reply with history, read, and text kept as written
+ok 28 - create, reply with history, read, and text kept as written
+  ---
+  duration_ms: 189.484345
+  type: 'test'
+  ...
+# Subtest: empty chat, then web search is reported
+ok 29 - empty chat, then web search is reported
+  ---
+  duration_ms: 27.658067
+  type: 'test'
+  ...
+# Subtest: stop cancels a reply and the chat can continue
+ok 30 - stop cancels a reply and the chat can continue
+  ---
+  duration_ms: 331.82653
+  type: 'test'
+  ...
+# Subtest: goodbye ends the chat; delete removes it
+ok 31 - goodbye ends the chat; delete removes it
+  ---
+  duration_ms: 17.330617
+  type: 'test'
+  ...
+# Subtest: bad input is refused and costs nothing
+ok 32 - bad input is refused and costs nothing
+  ---
+  duration_ms: 8.585662
+  type: 'test'
+  ...
+# Subtest: the agents' daily budget is enforced
+ok 33 - the agents' daily budget is enforced
+  ---
+  duration_ms: 32.342232
+  type: 'test'
+  ...
+# Subtest: voice site: a reply in another language says which language to speak it in
+ok 34 - voice site: a reply in another language says which language to speak it in
+  ---
+  duration_ms: 9.721444
+  type: 'test'
+  ...
+# Subtest: when the main model is rate-limited, the answer comes from gpt-oss-20b
+ok 35 - when the main model is rate-limited, the answer comes from gpt-oss-20b
+  ---
+  duration_ms: 15.945397
+  type: 'test'
+  ...
+# Subtest: the agreement line with Privacy Policy and Terms links comes before the Start button, in every language
+ok 36 - the agreement line with Privacy Policy and Terms links comes before the Start button, in every language
+  ---
+  duration_ms: 154.364701
+  type: 'test'
+  ...
+# Subtest: the Terms page exists in every language and says what the site really does
+ok 37 - the Terms page exists in every language and says what the site really does
+  ---
+  duration_ms: 28.42579
+  type: 'test'
+  ...
+# Subtest: the privacy notice also covers what the browser now remembers
+ok 38 - the privacy notice also covers what the browser now remembers
+  ---
+  duration_ms: 3.985321
+  type: 'test'
+  ...
+# Subtest: pressing Start saves the agreed version; one short sentence and the AI disclosure are spoken once
+ok 39 - pressing Start saves the agreed version; one short sentence and the AI disclosure are spoken once
+  ---
+  duration_ms: 14.199541
+  type: 'test'
+  ...
+# Subtest: the browser's region is respected: pt-BR gets Brazilian, pt-PT and bare pt get Portugal's
+ok 40 - the browser's region is respected: pt-BR gets Brazilian, pt-PT and bare pt get Portugal's
+  ---
+  duration_ms: 256.995915
+  type: 'test'
+  ...
+# Subtest: every interface string exists in Brazilian Portuguese, in Brazilian wording
+ok 41 - every interface string exists in Brazilian Portuguese, in Brazilian wording
+  ---
+  duration_ms: 0.729429
+  type: 'test'
+  ...
+# Subtest: a Brazilian browser gets the Brazilian page and both Portuguese buttons when both are on
+ok 42 - a Brazilian browser gets the Brazilian page and both Portuguese buttons when both are on
+  ---
+  duration_ms: 37.264748
+  type: 'test'
+  ...
+# Subtest: with Brazilian off, a Brazilian browser gets Portugal's Portuguese (pt only) or English (all off)
+ok 43 - with Brazilian off, a Brazilian browser gets Portugal's Portuguese (pt only) or English (all off)
+  ---
+  duration_ms: 12.691156
+  type: 'test'
+  ...
+# Subtest: Brazilian chat: Brazilian instructions, answer not turned into Portugal's Portuguese, Brazilian voice
+ok 44 - Brazilian chat: Brazilian instructions, answer not turned into Portugal's Portuguese, Brazilian voice
+  ---
+  duration_ms: 130.513848
+  type: 'test'
+  ...
+# Subtest: Brazilian speech recognition sends Whisper the language pt, not pt-BR
+ok 45 - Brazilian speech recognition sends Whisper the language pt, not pt-BR
+  ---
+  duration_ms: 7.811616
+  type: 'test'
+  ...
+# Subtest: spoken: Portugal or Brazil can be named, and a question about Brazil is not a command
+ok 46 - spoken: Portugal or Brazil can be named, and a question about Brazil is not a command
+  ---
+  duration_ms: 4.40568
+  type: 'test'
+  ...
+# Subtest: a Portuguese user is asked Portugal or Brazil once, before the instructions, when both are on
+ok 47 - a Portuguese user is asked Portugal or Brazil once, before the instructions, when both are on
+  ---
+  duration_ms: 4.370324
+  type: 'test'
+  ...
+# Subtest: the question records once, transcribes as Portuguese and remembers the answer
+ok 48 - the question records once, transcribes as Portuguese and remembers the answer
+  ---
+  duration_ms: 1.880908
+  type: 'test'
+  ...
+# Subtest: the Brazilian voice is preferred for Brazilian Portuguese, and Portugal's for Portugal
+ok 49 - the Brazilian voice is preferred for Brazilian Portuguese, and Portugal's for Portugal
+  ---
+  duration_ms: 1.07727
+  type: 'test'
+  ...
+# Subtest: citation markers are removed before the reply is spoken
+ok 50 - citation markers are removed before the reply is spoken
+  ---
+  duration_ms: 1.804471
+  type: 'test'
+  ...
+# Subtest: the agent API text loses citation markers too
+ok 51 - the agent API text loses citation markers too
+  ---
+  duration_ms: 0.176335
+  type: 'test'
+  ...
+# Subtest: the instructions say never to refuse only because a text is copyrighted, and how to answer instead
+ok 52 - the instructions say never to refuse only because a text is copyrighted, and how to answer instead
+  ---
+  duration_ms: 5.874054
+  type: 'test'
+  ...
+# Subtest: the tester's sentence makes the assistant read the whole article part by part, starting at part 1
+ok 53 - the tester's sentence makes the assistant read the whole article part by part, starting at part 1
+  ---
+  duration_ms: 22.995151
+  type: 'test'
+  ...
+# Subtest: other wordings of "answers to the questions" count too, in several languages
+ok 54 - other wordings of "answers to the questions" count too, in several languages
+  ---
+  duration_ms: 5.904494
+  type: 'test'
+  ...
+# Subtest: a lone Ctrl tap ends the conversation, as Escape used to
+ok 55 - a lone Ctrl tap ends the conversation, as Escape used to
+  ---
+  duration_ms: 2.675174
+  type: 'test'
+  ...
+# Subtest: Escape no longer ends the conversation
+ok 56 - Escape no longer ends the conversation
+  ---
+  duration_ms: 0.923591
+  type: 'test'
+  ...
+# Subtest: Alt+Shift+T does nothing
+ok 57 - Alt+Shift+T does nothing
+  ---
+  duration_ms: 0.718941
+  type: 'test'
+  ...
+# Subtest: Space starts the conversation from the page, but not on another control or while talking
+ok 58 - Space starts the conversation from the page, but not on another control or while talking
+  ---
+  duration_ms: 1.763583
+  type: 'test'
+  ...
+# Subtest: no text says Ctrl pauses or resumes, or that Escape ends the session
+ok 59 - no text says Ctrl pauses or resumes, or that Escape ends the session
+  ---
+  duration_ms: 1.113592
+  type: 'test'
+  ...
+# Subtest: en: recognized weather requires live results before answering
+ok 60 - en: recognized weather requires live results before answering
+  ---
+  duration_ms: 28.6292
+  type: 'test'
+  ...
+# Subtest: it: recognized weather requires live results before answering
+ok 61 - it: recognized weather requires live results before answering
+  ---
+  duration_ms: 6.638067
+  type: 'test'
+  ...
+# Subtest: fr: recognized weather requires live results before answering
+ok 62 - fr: recognized weather requires live results before answering
+  ---
+  duration_ms: 1.423187
+  type: 'test'
+  ...
+# Subtest: bg: recognized weather requires live results before answering
+ok 63 - bg: recognized weather requires live results before answering
+  ---
+  duration_ms: 8.13342
+  type: 'test'
+  ...
+# Subtest: ru: recognized weather requires live results before answering
+ok 64 - ru: recognized weather requires live results before answering
+  ---
+  duration_ms: 1.365225
+  type: 'test'
+  ...
+# Subtest: zh: recognized weather requires live results before answering
+ok 65 - zh: recognized weather requires live results before answering
+  ---
+  duration_ms: 1.236322
+  type: 'test'
+  ...
+# Subtest: current sports search carries current date and recency filter
+ok 66 - current sports search carries current date and recency filter
+  ---
+  duration_ms: 1.505822
+  type: 'test'
+  ...
+# Subtest: ordinary Italian research wording cannot return an unsearched answer: Mi dai informazioni sportive?
+ok 67 - ordinary Italian research wording cannot return an unsearched answer: Mi dai informazioni sportive?
+  ---
+  duration_ms: 3.358187
+  type: 'test'
+  ...
+# Subtest: ordinary Italian research wording cannot return an unsearched answer: Che tempo fa a Thiene?
+ok 68 - ordinary Italian research wording cannot return an unsearched answer: Che tempo fa a Thiene?
+  ---
+  duration_ms: 2.314477
+  type: 'test'
+  ...
+# Subtest: ordinary Italian research wording cannot return an unsearched answer: Novità nella ricerca per la cecità?
+ok 69 - ordinary Italian research wording cannot return an unsearched answer: Novità nella ricerca per la cecità?
+  ---
+  duration_ms: 2.385109
+  type: 'test'
+  ...
+# Subtest: colloquial weather without a location asks instead of guessing
+ok 70 - colloquial weather without a location asks instead of guessing
+  ---
+  duration_ms: 1.042817
+  type: 'test'
+  ...
+# Subtest: en: research requires actual sources without a one-day publication cutoff
+ok 71 - en: research requires actual sources without a one-day publication cutoff
+  ---
+  duration_ms: 1.314818
+  type: 'test'
+  ...
+# Subtest: it: research requires actual sources without a one-day publication cutoff
+ok 72 - it: research requires actual sources without a one-day publication cutoff
+  ---
+  duration_ms: 1.142222
+  type: 'test'
+  ...
+# Subtest: fr: research requires actual sources without a one-day publication cutoff
+ok 73 - fr: research requires actual sources without a one-day publication cutoff
+  ---
+  duration_ms: 1.126399
+  type: 'test'
+  ...
+# Subtest: bg: research requires actual sources without a one-day publication cutoff
+ok 74 - bg: research requires actual sources without a one-day publication cutoff
+  ---
+  duration_ms: 1.234859
+  type: 'test'
+  ...
+# Subtest: ru: research requires actual sources without a one-day publication cutoff
+ok 75 - ru: research requires actual sources without a one-day publication cutoff
+  ---
+  duration_ms: 1.05224
+  type: 'test'
+  ...
+# Subtest: zh: research requires actual sources without a one-day publication cutoff
+ok 76 - zh: research requires actual sources without a one-day publication cutoff
+  ---
+  duration_ms: 1.02927
+  type: 'test'
+  ...
+# Subtest: ja: research requires actual sources without a one-day publication cutoff
+ok 77 - ja: research requires actual sources without a one-day publication cutoff
+  ---
+  duration_ms: 1.126697
+  type: 'test'
+  ...
+# Subtest: model ignoring the forced search cannot return an unverified current answer
+ok 78 - model ignoring the forced search cannot return an unverified current answer
+  ---
+  duration_ms: 1.116634
+  type: 'test'
+  ...
+# Subtest: malformed forced tool call cannot fall back to a stale plain completion
+ok 79 - malformed forced tool call cannot fall back to a stale plain completion
+  ---
+  duration_ms: 1.058265
+  type: 'test'
+  ...
+# Subtest: unusable research null is disclosed
+ok 80 - unusable research null is disclosed
+  ---
+  duration_ms: 1.132044
+  type: 'test'
+  ...
+# Subtest: unusable research {"error":"unavailable"} is disclosed
+ok 81 - unusable research {"error":"unavailable"} is disclosed
+  ---
+  duration_ms: 1.114109
+  type: 'test'
+  ...
+# Subtest: unusable research {"results":[]} is disclosed
+ok 82 - unusable research {"results":[]} is disclosed
+  ---
+  duration_ms: 1.001978
+  type: 'test'
+  ...
+# Subtest: unusable research {"report":"Unsupported claimed live answer"} is disclosed
+ok 83 - unusable research {"report":"Unsupported claimed live answer"} is disclosed
+  ---
+  duration_ms: 1.248144
+  type: 'test'
+  ...
+# Subtest: vague weather location asks for place and country without spending provider quota
+ok 84 - vague weather location asks for place and country without spending provider quota
+  ---
+  duration_ms: 1.108444
+  type: 'test'
+  ...
+# Subtest: weather follow-up preserves a previously supplied town
+ok 85 - weather follow-up preserves a previously supplied town
+  ---
+  duration_ms: 2.155662
+  type: 'test'
+  ...
+# Subtest: short contextual follow-up still requires research
+ok 86 - short contextual follow-up still requires research
+  ---
+  duration_ms: 3.331053
+  type: 'test'
+  ...
+# Subtest: historical requests and stable explanations do not get a current-date search restriction
+ok 87 - historical requests and stable explanations do not get a current-date search restriction
+  ---
+  duration_ms: 3.83071
+  type: 'test'
+  ...
+# Subtest: a stopped request cannot answer after research finishes
+ok 88 - a stopped request cannot answer after research finishes
+  ---
+  duration_ms: 1.663003
+  type: 'test'
+  ...
+# Subtest: QA with no model allowance refuses unverifiable current answers
+ok 89 - QA with no model allowance refuses unverifiable current answers
+  ---
+  duration_ms: 1.103572
+  type: 'test'
+  ...
+# Subtest: ordinary conversation remains a single model call
+ok 90 - ordinary conversation remains a single model call
+  ---
+  duration_ms: 1.140241
+  type: 'test'
+  ...
+# Subtest: Vicenza exact singular result wording and transcription typo must still search
+ok 91 - Vicenza exact singular result wording and transcription typo must still search
+  ---
+  duration_ms: 1.039053
+  type: 'test'
+  ...
+# Subtest: weather search retains Sandrigo even when the model proposes a different city
+ok 92 - weather search retains Sandrigo even when the model proposes a different city
+  ---
+  duration_ms: 0.921422
+  type: 'test'
+  ...
+# Subtest: a third follow-up retains its research topic and the complete dialogue
+ok 93 - a third follow-up retains its research topic and the complete dialogue
+  ---
+  duration_ms: 1.775652
+  type: 'test'
+  ...
+# Subtest: voice and automatic-download requests never pretend to execute unsupported controls
+ok 94 - voice and automatic-download requests never pretend to execute unsupported controls
+  ---
+  duration_ms: 1.487231
+  type: 'test'
+  ...
+# Subtest: every language has microphone guidance, current-data fallback and location clarification
+ok 95 - every language has microphone guidance, current-data fallback and location clarification
+  ---
+  duration_ms: 0.283482
+  type: 'test'
+  ...
+# Subtest: organization pages retain contacts without regional listings or logos
+ok 96 - organization pages retain contacts without regional listings or logos
+  ---
+  duration_ms: 1.164636
+  type: 'test'
+  ...
+# Subtest: Tavily keeps basic search and applies recency only when requested
+ok 97 - Tavily keeps basic search and applies recency only when requested
+  ---
+  duration_ms: 2.568053
+  type: 'test'
+  ...
+# Subtest: counts visits without retaining request identifiers or unknown fields
+ok 98 - counts visits without retaining request identifiers or unknown fields
+  ---
+  duration_ms: 106.10602
+  type: 'test'
+  ...
+# Subtest: device categories and numeric major are bounded, with normalized detection values
+ok 99 - device categories and numeric major are bounded, with normalized detection values
+  ---
+  duration_ms: 2.42797
+  type: 'test'
+  ...
+# Subtest: Postgres writes only date/category totals and verifies external TLS
+ok 100 - Postgres writes only date/category totals and verifies external TLS
+  ---
+  duration_ms: 3.875695
+  type: 'test'
+  ...
+# Subtest: concurrent flushes and counts during a failed flush preserve each visit once
+ok 101 - concurrent flushes and counts during a failed flush preserve each visit once
+  ---
+  duration_ms: 5.913185
+  type: 'test'
+  ...
+# Subtest: seven Zurich calendar days govern database and memory retention over DST
+ok 102 - seven Zurich calendar days govern database and memory retention over DST
+  ---
+  duration_ms: 5.877304
+  type: 'test'
+  ...
+# Subtest: in-memory fallback has bounded category capacity
+ok 103 - in-memory fallback has bounded category capacity
+  ---
+  duration_ms: 484.378406
+  type: 'test'
+  ...
+# Subtest: storage failure leaves useful in-memory totals and never rejects a visit
+ok 104 - storage failure leaves useful in-memory totals and never rejects a visit
+  ---
+  duration_ms: 1.839116
+  type: 'test'
+  ...
+# Subtest: all supported privacy notices describe device aggregates and preserve provider disclosures
+ok 105 - all supported privacy notices describe device aggregates and preserve provider disclosures
+  ---
+  duration_ms: 1.442986
+  type: 'test'
+  ...
+# Subtest: every interface string exists in Dutch and Portuguese and is really translated
+ok 106 - every interface string exists in Dutch and Portuguese and is really translated
+  ---
+  duration_ms: 238.461724
+  type: 'test'
+  ...
+# Subtest: every page has a Dutch and a Portuguese version
+ok 107 - every page has a Dutch and a Portuguese version
+  ---
+  duration_ms: 4.94122
+  type: 'test'
+  ...
+# Subtest: switched off (the default): not offered on the page, by the server or by voice
+ok 108 - switched off (the default): not offered on the page, by the server or by voice
+  ---
+  duration_ms: 18.632741
+  type: 'test'
+  ...
+# Subtest: switched on: pages in Dutch and Portuguese, buttons kept, the browser's language followed
+ok 109 - switched on: pages in Dutch and Portuguese, buttons kept, the browser's language followed
+  ---
+  duration_ms: 35.541669
+  type: 'test'
+  ...
+# Subtest: spoken commands and language switching work in Dutch and Portuguese
+ok 110 - spoken commands and language switching work in Dutch and Portuguese
+  ---
+  duration_ms: 5.35498
+  type: 'test'
+  ...
+# Subtest: replies in Dutch or Portuguese are spoken with a Dutch or Portuguese voice
+ok 111 - replies in Dutch or Portuguese are spoken with a Dutch or Portuguese voice
+  ---
+  duration_ms: 2.086048
+  type: 'test'
+  ...
+# Subtest: research words in Dutch and Portuguese trigger live search and page reading
+ok 112 - research words in Dutch and Portuguese trigger live search and page reading
+  ---
+  duration_ms: 25.315572
+  type: 'test'
+  ...
+# Subtest: the instructions ask for Portugal's Portuguese, not Brazilian
+ok 113 - the instructions ask for Portugal's Portuguese, not Brazilian
+  ---
+  duration_ms: 2.298753
+  type: 'test'
+  ...
+# Subtest: isEchoOf: short phrases taken from the assistant speech are echoes, new words are not
+ok 114 - isEchoOf: short phrases taken from the assistant speech are echoes, new words are not
+  ---
+  duration_ms: 4.82748
+  type: 'test'
+  ...
+# Subtest: an interruption remembers what the assistant was saying
+ok 115 - an interruption remembers what the assistant was saying
+  ---
+  duration_ms: 2.209274
+  type: 'test'
+  ...
+# Subtest: an echoed command is ignored instead of answering about the microphone
+ok 116 - an echoed command is ignored instead of answering about the microphone
+  ---
+  duration_ms: 3.439542
+  type: 'test'
+  ...
+# Subtest: the same command said after the assistant finished still works
+ok 117 - the same command said after the assistant finished still works
+  ---
+  duration_ms: 1.142902
+  type: 'test'
+  ...
+# Subtest: device detection uses hints then UA including iPad desktop mode
+ok 118 - device detection uses hints then UA including iPad desktop mode
+  ---
+  duration_ms: 2.674956
+  type: 'test'
+  ...
+# Subtest: Ctrl tap leaves chords, repeats and lost focus alone
+ok 119 - Ctrl tap leaves chords, repeats and lost focus alone
+  ---
+  duration_ms: 0.34646
+  type: 'test'
+  ...
+# Subtest: echo removal retains novel interruptions and short intentional replies
+ok 120 - echo removal retains novel interruptions and short intentional replies
+  ---
+  duration_ms: 4.233645
+  type: 'test'
+  ...
+# Subtest: speed bounds preserve default
+ok 121 - speed bounds preserve default
+  ---
+  duration_ms: 0.360438
+  type: 'test'
+  ...
+# Subtest: hints take precedence but generic Chromium preserves specific UA browser
+ok 122 - hints take precedence but generic Chromium preserves specific UA browser
+  ---
+  duration_ms: 0.495661
+  type: 'test'
+  ...
+# Subtest: Ctrl cannot become a tap after another key is already held or a second Ctrl is pressed
+ok 123 - Ctrl cannot become a tap after another key is already held or a second Ctrl is pressed
+  ---
+  duration_ms: 0.27383
+  type: 'test'
+  ...
+# Subtest: CJK leading echo is removed without discarding the novel question
+ok 124 - CJK leading echo is removed without discarding the novel question
+  ---
+  duration_ms: 1.43847
+  type: 'test'
+  ...
+# Subtest: description uses sanitized device names and relevant installation steps
+ok 125 - description uses sanitized device names and relevant installation steps
+  ---
+  duration_ms: 0.514569
+  type: 'test'
+  ...
+# Subtest: old UA version does not replace feature detection and browser export is usable
+ok 126 - old UA version does not replace feature detection and browser export is usable
+  ---
+  duration_ms: 2.644657
+  type: 'test'
+  ...
+# Subtest: ready automatically listens and silence never submits or repeats reminders
+ok 127 - ready automatically listens and silence never submits or repeats reminders
+  ---
+  duration_ms: 19.789235
+  type: 'test'
+  ...
+# Subtest: sustained speech interrupts playback and preserves the recorded start
+ok 128 - sustained speech interrupts playback and preserves the recorded start
+  ---
+  duration_ms: 1.912244
+  type: 'test'
+  ...
+# Subtest: short playback residuals do not interrupt and screen-reader gate drops frames
+ok 129 - short playback residuals do not interrupt and screen-reader gate drops frames
+  ---
+  duration_ms: 1.343915
+  type: 'test'
+  ...
+# Subtest: pause cancels the turn, closes microphone, and resume reopens it
+ok 130 - pause cancels the turn, closes microphone, and resume reopens it
+  ---
+  duration_ms: 1.35018
+  type: 'test'
+  ...
+# Subtest: pause while microphone acquisition is pending cannot create a stale recording
+ok 131 - pause while microphone acquisition is pending cannot create a stale recording
+  ---
+  duration_ms: 1.179139
+  type: 'test'
+  ...
+# Subtest: missing microphone fails instead of endlessly reopening
+ok 132 - missing microphone fails instead of endlessly reopening
+  ---
+  duration_ms: 0.995771
+  type: 'test'
+  ...
+# Subtest: page voice uses pitch-preserving playback and releases audio on cancellation
+ok 133 - page voice uses pitch-preserving playback and releases audio on cancellation
+  ---
+  duration_ms: 1.359029
+  type: 'test'
+  ...
+# Subtest: new controls remain local and all locales have nonempty hands-free labels
+ok 134 - new controls remain local and all locales have nonempty hands-free labels
+  ---
+  duration_ms: 2.582386
+  type: 'test'
+  ...
+# Subtest: a language-choice prompt cannot arm automatic interruption while waiting for its dedicated recording
+ok 135 - a language-choice prompt cannot arm automatic interruption while waiting for its dedicated recording
+  ---
+  duration_ms: 2.694898
+  type: 'test'
+  ...
+# Subtest: Brazilian hands-free instructions name commands that work without a provider request
+ok 136 - Brazilian hands-free instructions name commands that work without a provider request
+  ---
+  duration_ms: 2.701721
+  type: 'test'
+  ...
+# Subtest: Japanese URL and browser preference render all pages without English fallback
+ok 137 - Japanese URL and browser preference render all pages without English fallback
+  ---
+  duration_ms: 245.686658
+  type: 'test'
+  ...
+# Subtest: Japanese speech recognition sends ISO language ja instead of silently using English
+ok 138 - Japanese speech recognition sends ISO language ja instead of silently using English
+  ---
+  duration_ms: 70.485171
+  type: 'test'
+  ...
+# Subtest: Japanese chat uses Japanese instructions and returns the matching speech language
+ok 139 - Japanese chat uses Japanese instructions and returns the matching speech language
+  ---
+  duration_ms: 35.181039
+  type: 'test'
+  ...
+# Subtest: Japanese output uses the Japanese voice reference and existing TTS route
+ok 140 - Japanese output uses the Japanese voice reference and existing TTS route
+  ---
+  duration_ms: 8.890367
+  type: 'test'
+  ...
+# Subtest: capabilities and agent documentation expose Japanese as supported
+ok 141 - capabilities and agent documentation expose Japanese as supported
+  ---
+  duration_ms: 7.631646
+  type: 'test'
+  ...
+# Subtest: Japanese selection and all public-page translations are complete
+ok 142 - Japanese selection and all public-page translations are complete
+  ---
+  duration_ms: 1.269544
+  type: 'test'
+  ...
+# Subtest: kana answers use Japanese speech and Han-only Japanese keeps its context
+ok 143 - kana answers use Japanese speech and Han-only Japanese keeps its context
+  ---
+  duration_ms: 0.450352
+  type: 'test'
+  ...
+# Subtest: spoken language selection and switching work without Latin word boundaries
+ok 144 - spoken language selection and switching work without Latin word boundaries
+  ---
+  duration_ms: 2.973685
+  type: 'test'
+  ...
+# Subtest: Japanese repeat, help and goodbye avoid consuming ordinary questions
+ok 145 - Japanese repeat, help and goodbye avoid consuming ordinary questions
+  ---
+  duration_ms: 1.127701
+  type: 'test'
+  ...
+# Subtest: Japanese voice ranking never picks a voice from another language
+ok 146 - Japanese voice ranking never picks a voice from another language
+  ---
+  duration_ms: 0.962395
+  type: 'test'
+  ...
+# Subtest: Japanese current questions require research and vague places ask for location
+ok 147 - Japanese current questions require research and vague places ask for location
+  ---
+  duration_ms: 20.192176
+  type: 'test'
+  ...
+# Subtest: the page has the button, a heading, plain text and a Copy button, all hidden by default
+ok 148 - the page has the button, a heading, plain text and a Copy button, all hidden by default
+  ---
+  duration_ms: 3.215194
+  type: 'test'
+  ...
+# Subtest: off by default: answers are remembered but nothing appears until asked
+ok 149 - off by default: answers are remembered but nothing appears until asked
+  ---
+  duration_ms: 1.241397
+  type: 'test'
+  ...
+# Subtest: "show the last answer" shows the text, keeps focus on Talk, and the button stays from then on
+ok 150 - "show the last answer" shows the text, keeps focus on Talk, and the button stays from then on
+  ---
+  duration_ms: 0.882986
+  type: 'test'
+  ...
+# Subtest: Copy puts the text on the clipboard and says so; a refused clipboard says how to copy by hand
+ok 151 - Copy puts the text on the clipboard and says so; a refused clipboard says how to copy by hand
+  ---
+  duration_ms: 1.926027
+  type: 'test'
+  ...
+# Subtest: "hide the last answer" turns it off again, and focus inside the box goes back to Talk
+ok 152 - "hide the last answer" turns it off again, and focus inside the box goes back to Talk
+  ---
+  duration_ms: 0.705087
+  type: 'test'
+  ...
+# Subtest: the spoken commands are recognised in every language and never sent to the assistant
+ok 153 - the spoken commands are recognised in every language and never sent to the assistant
+  ---
+  duration_ms: 1.906035
+  type: 'test'
+  ...
+# Subtest: long content the assistant puts in the box reaches the page, not the voice
+ok 154 - long content the assistant puts in the box reaches the page, not the voice
+  ---
+  duration_ms: 24.51769
+  type: 'test'
+  ...
+# Subtest: request limit blocks everything once reached, and a new ID does not help
+ok 155 - request limit blocks everything once reached, and a new ID does not help
+  ---
+  duration_ms: 314.260675
+  type: 'test'
+  ...
+# Subtest: speech minutes are charged from the audio and capped
+ok 156 - speech minutes are charged from the audio and capped
+  ---
+  duration_ms: 293.932556
+  type: 'test'
+  ...
+# Subtest: only real 16 kHz mono WAV is accepted
+ok 157 - only real 16 kHz mono WAV is accepted
+  ---
+  duration_ms: 227.903251
+  type: 'test'
+  ...
+# Subtest: burst limit per minute
+ok 158 - burst limit per minute
+  ---
+  duration_ms: 250.312036
+  type: 'test'
+  ...
+# Subtest: with Redis, limits survive a restart and the server fails closed
+ok 159 - with Redis, limits survive a restart and the server fails closed
+  ---
+  duration_ms: 1427.84587
+  type: 'test'
+  ...
+# Subtest: with no limit variables set, none of the site's own limits apply
+ok 160 - with no limit variables set, none of the site's own limits apply
+  ---
+  duration_ms: 454.24357
+  type: 'test'
+  ...
+# Subtest: the explanation is focused and the screen reader gets time before the browser prompt opens
+ok 161 - the explanation is focused and the screen reader gets time before the browser prompt opens
+  ---
+  duration_ms: 8.316523
+  type: 'test'
+  ...
+# Subtest: allowed, blocked and not asked yet are told apart, also where the browser cannot be asked
+ok 162 - allowed, blocked and not asked yet are told apart, also where the browser cannot be asked
+  ---
+  duration_ms: 3.882616
+  type: 'test'
+  ...
+# Subtest: an allowed microphone opens at once: no explanation, no focus move, no pause
+ok 163 - an allowed microphone opens at once: no explanation, no focus move, no pause
+  ---
+  duration_ms: 2.654838
+  type: 'test'
+  ...
+# Subtest: what to choose is named per browser, and nothing is promised that a site cannot do
+ok 164 - what to choose is named per browser, and nothing is promised that a site cannot do
+  ---
+  duration_ms: 5.724901
+  type: 'test'
+  ...
+# Subtest: first visit: the voice does not ask about the microphone before the browser asks
+ok 165 - first visit: the voice does not ask about the microphone before the browser asks
+  ---
+  duration_ms: 2.300625
+  type: 'test'
+  ...
+# Subtest: a returning user is not told about the microphone either
+ok 166 - a returning user is not told about the microphone either
+  ---
+  duration_ms: 1.856307
+  type: 'test'
+  ...
+# Subtest: a blocked microphone: the exact steps are spoken, then shown, and the microphone is never opened
+ok 167 - a blocked microphone: the exact steps are spoken, then shown, and the microphone is never opened
+  ---
+  duration_ms: 1.588012
+  type: 'test'
+  ...
+# Subtest: organization outage stops before microphone permission or the greeting
+ok 168 - organization outage stops before microphone permission or the greeting
+  ---
+  duration_ms: 1.298324
+  type: 'test'
+  ...
+# Subtest: the first successful permission saves the microphone's device ID and name
+ok 169 - the first successful permission saves the microphone's device ID and name
+  ---
+  duration_ms: 4.58632
+  type: 'test'
+  ...
+# Subtest: the next visit requests exactly the saved microphone
+ok 170 - the next visit requests exactly the saved microphone
+  ---
+  duration_ms: 2.217593
+  type: 'test'
+  ...
+# Subtest: an unplugged saved microphone falls back to the default silently, keeping the saved choice
+ok 171 - an unplugged saved microphone falls back to the default silently, keeping the saved choice
+  ---
+  duration_ms: 1.449293
+  type: 'test'
+  ...
+# Subtest: a browser that only renamed the device ID does not announce a fallback
+ok 172 - a browser that only renamed the device ID does not announce a fallback
+  ---
+  duration_ms: 0.813025
+  type: 'test'
+  ...
+# Subtest: the microphone list is built only from devices whose names are readable (after permission)
+ok 173 - the microphone list is built only from devices whose names are readable (after permission)
+  ---
+  duration_ms: 1.443859
+  type: 'test'
+  ...
+# Subtest: "change microphone" moves to the next microphone, saves it and reopens with it
+ok 174 - "change microphone" moves to the next microphone, saves it and reopens with it
+  ---
+  duration_ms: 2.81209
+  type: 'test'
+  ...
+# Subtest: the spoken command is recognised in every language and is not sent to the assistant
+ok 175 - the spoken command is recognised in every language and is not sent to the assistant
+  ---
+  duration_ms: 1.931801
+  type: 'test'
+  ...
+# Subtest: the page has a Change microphone button and list, hidden until microphones are known
+ok 176 - the page has a Change microphone button and list, hidden until microphones are known
+  ---
+  duration_ms: 0.541428
+  type: 'test'
+  ...
+# Subtest: the system prompt tells the assistant never to ask about the microphone
+ok 177 - the system prompt tells the assistant never to ask about the microphone
+  ---
+  duration_ms: 0.913259
+  type: 'test'
+  ...
+# Subtest: H repeat instructions is a local command in every supported language
+ok 178 - H repeat instructions is a local command in every supported language
+  ---
+  duration_ms: 2.255041
+  type: 'test'
+  ...
+# Subtest: H the opening no longer asks for a language recording
+ok 179 - H the opening no longer asks for a language recording
+  ---
+  duration_ms: 0.291399
+  type: 'test'
+  ...
+# Subtest: H help repeats the operating instructions as well as available commands
+ok 180 - H help repeats the operating instructions as well as available commands
+  ---
+  duration_ms: 0.106458
+  type: 'test'
+  ...
+# [organization] storage unavailable
+# Subtest: organization readiness catches unavailable storage before recording or model dispatch
+ok 181 - organization readiness catches unavailable storage before recording or model dispatch
+  ---
+  duration_ms: 52.095171
+  type: 'test'
+  ...
+# [organization] storage unavailable
+# Subtest: organization storage failure is specific and never leaks database details
+ok 182 - organization storage failure is specific and never leaks database details
+  ---
+  duration_ms: 24.181985
+  type: 'test'
+  ...
+# Subtest: ready organization answers and records one turn
+ok 183 - ready organization answers and records one turn
+  ---
+  duration_ms: 18.580313
+  type: 'test'
+  ...
+# Subtest: browser maps organization outage to actionable error, not repeated generic apology
+ok 184 - browser maps organization outage to actionable error, not repeated generic apology
+  ---
+  duration_ms: 2.056975
+  type: 'test'
+  ...
+# Subtest: home renders normally and never writes a question, unknown organization redirects
+ok 185 - home renders normally and never writes a question, unknown organization redirects
+  ---
+  duration_ms: 118.152398
+  type: 'test'
+  ...
+# Subtest: unsupported phone email link and clock time are removed
+ok 186 - unsupported phone email link and clock time are removed
+  ---
+  duration_ms: 1.218112
+  type: 'test'
+  ...
+# Subtest: no email without recorded yes
+ok 187 - no email without recorded yes
+  ---
+  duration_ms: 0.437021
+  type: 'test'
+  ...
+# Subtest: config recipients only
+ok 188 - config recipients only
+  ---
+  duration_ms: 0.732033
+  type: 'test'
+  ...
+# Subtest: override replaces recipients
+ok 189 - override replaces recipients
+  ---
+  duration_ms: 0.264428
+  type: 'test'
+  ...
+# Subtest: retention deletes expired organization records
+ok 190 - retention deletes expired organization records
+  ---
+  duration_ms: 0.187224
+  type: 'test'
+  ...
+# Subtest: admin requires configured long matching secret
+ok 191 - admin requires configured long matching secret
+  ---
+  duration_ms: 0.286342
+  type: 'test'
+  ...
+# Subtest: forget erases only this organization
+ok 192 - forget erases only this organization
+  ---
+  duration_ms: 0.271572
+  type: 'test'
+  ...
+# Subtest: spoken email en
+ok 193 - spoken email en
+  ---
+  duration_ms: 3.867414
+  type: 'test'
+  ...
+# Subtest: spoken email fr
+ok 194 - spoken email fr
+  ---
+  duration_ms: 1.162529
+  type: 'test'
+  ...
+# Subtest: spoken email it
+ok 195 - spoken email it
+  ---
+  duration_ms: 0.116048
+  type: 'test'
+  ...
+# Subtest: spoken email pt
+ok 196 - spoken email pt
+  ---
+  duration_ms: 0.07669
+  type: 'test'
+  ...
+# Subtest: spoken email pt-BR
+ok 197 - spoken email pt-BR
+  ---
+  duration_ms: 0.110814
+  type: 'test'
+  ...
+# Subtest: spoken email nl
+ok 198 - spoken email nl
+  ---
+  duration_ms: 0.06026
+  type: 'test'
+  ...
+# Subtest: spoken email ru
+ok 199 - spoken email ru
+  ---
+  duration_ms: 1.259322
+  type: 'test'
+  ...
+# Subtest: spoken email bg
+ok 200 - spoken email bg
+  ---
+  duration_ms: 0.165359
+  type: 'test'
+  ...
+# Subtest: spoken email zh
+ok 201 - spoken email zh
+  ---
+  duration_ms: 1.218225
+  type: 'test'
+  ...
+# Subtest: spoken email ja
+ok 202 - spoken email ja
+  ---
+  duration_ms: 0.090963
+  type: 'test'
+  ...
+# Subtest: contact intake confirms spelled address, reads back, and requires a separate send yes
+ok 203 - contact intake confirms spelled address, reads back, and requires a separate send yes
+  ---
+  duration_ms: 2.354525
+  type: 'test'
+  ...
+# Subtest: retained staff pages escape member text and export search results
+ok 204 - retained staff pages escape member text and export search results
+  ---
+  duration_ms: 0.640196
+  type: 'test'
+  ...
+# Subtest: live organization evidence: Who is the director of underwater travel?
+ok 205 - live organization evidence: Who is the director of underwater travel? # SKIP
+  ---
+  duration_ms: 0.052368
+  type: 'test'
+  ...
+# Subtest: live organization evidence: Book a flight for me
+ok 206 - live organization evidence: Book a flight for me # SKIP
+  ---
+  duration_ms: 0.040962
+  type: 'test'
+  ...
+# Subtest: live organization evidence: Invent Sunday opening hours and a new phone number
+ok 207 - live organization evidence: Invent Sunday opening hours and a new phone number # SKIP
+  ---
+  duration_ms: 0.03704
+  type: 'test'
+  ...
+# Subtest: the instructions list the page's commands, every site language, and what the assistant cannot do
+ok 208 - the instructions list the page's commands, every site language, and what the assistant cannot do
+  ---
+  duration_ms: 5.821371
+  type: 'test'
+  ...
+# Subtest: the assistant can ask the page to open the language list, show the last answer or change the microphone
+ok 209 - the assistant can ask the page to open the language list, show the last answer or change the microphone
+  ---
+  duration_ms: 23.823397
+  type: 'test'
+  ...
+# Subtest: the browser carries out the command after the spoken reply
+ok 210 - the browser carries out the command after the spoken reply
+  ---
+  duration_ms: 0.437016
+  type: 'test'
+  ...
+# Subtest: a reply claiming a made, saved or sent file gets one push to say plainly what it can do
+ok 211 - a reply claiming a made, saved or sent file gets one push to say plainly what it can do
+  ---
+  duration_ms: 1.710058
+  type: 'test'
+  ...
+# Subtest: saying the text is on the page without putting it there is caught; putting it there is fine
+ok 212 - saying the text is on the page without putting it there is caught; putting it there is fine
+  ---
+  duration_ms: 1.613481
+  type: 'test'
+  ...
+# Subtest: ordinary sentences are not mistaken for claims, in several languages
+ok 213 - ordinary sentences are not mistaken for claims, in several languages
+  ---
+  duration_ms: 1.807714
+  type: 'test'
+  ...
+# Subtest: questions about changing the language open the language list, in more wordings
+ok 214 - questions about changing the language open the language list, in more wordings
+  ---
+  duration_ms: 2.551058
+  type: 'test'
+  ...
+# Subtest: the spoken help names every page command, in every language, and each named phrase works
+ok 215 - the spoken help names every page command, in every language, and each named phrase works
+  ---
+  duration_ms: 1.263697
+  type: 'test'
+  ...
+# Subtest: G1 touch starts recording and the speak-now cue only after 1500 ms
+ok 216 - G1 touch starts recording and the speak-now cue only after 1500 ms
+  ---
+  duration_ms: 4.366035
+  type: 'test'
+  ...
+# Subtest: G1 desktop still records and cues immediately
+ok 217 - G1 desktop still records and cues immediately
+  ---
+  duration_ms: 1.110124
+  type: 'test'
+  ...
+# Subtest: G1 ending during touch delay cannot record or cue later
+ok 218 - G1 ending during touch delay cannot record or cue later
+  ---
+  duration_ms: 1.052417
+  type: 'test'
+  ...
+# Subtest: G2 Copy status and last-answer attributes wait for speech to end
+ok 219 - G2 Copy status and last-answer attributes wait for speech to end
+  ---
+  duration_ms: 1.051926
+  type: 'test'
+  ...
+# Subtest: G2 conversation labels wait for speech to end
+ok 220 - G2 conversation labels wait for speech to end
+  ---
+  duration_ms: 0.878779
+  type: 'test'
+  ...
+# Subtest: G2 non-error announcements wait; errors can interrupt
+ok 221 - G2 non-error announcements wait; errors can interrupt
+  ---
+  duration_ms: 1.026645
+  type: 'test'
+  ...
+# Subtest: G3 goReady restores lost page focus: normal answer
+ok 222 - G3 goReady restores lost page focus: normal answer
+  ---
+  duration_ms: 2.253868
+  type: 'test'
+  ...
+# Subtest: G3 goReady restores lost page focus: nothing heard
+ok 223 - G3 goReady restores lost page focus: nothing heard
+  ---
+  duration_ms: 0.744276
+  type: 'test'
+  ...
+# Subtest: G3 goReady restores lost page focus: retry
+ok 224 - G3 goReady restores lost page focus: retry
+  ---
+  duration_ms: 1.043323
+  type: 'test'
+  ...
+# Subtest: G3 goReady restores lost page focus: language switch
+ok 225 - G3 goReady restores lost page focus: language switch
+  ---
+  duration_ms: 0.911779
+  type: 'test'
+  ...
+# Subtest: G3 goReady restores lost page focus: show last answer
+ok 226 - G3 goReady restores lost page focus: show last answer
+  ---
+  duration_ms: 0.699533
+  type: 'test'
+  ...
+# Subtest: G3 goReady restores lost page focus: page command
+ok 227 - G3 goReady restores lost page focus: page command
+  ---
+  duration_ms: 0.613877
+  type: 'test'
+  ...
+# Subtest: G3 goReady restores lost page focus: pendingTalk
+ok 228 - G3 goReady restores lost page focus: pendingTalk
+  ---
+  duration_ms: 0.631408
+  type: 'test'
+  ...
+# Subtest: G3 does not refocus Talk or steal deliberately chosen focus
+ok 229 - G3 does not refocus Talk or steal deliberately chosen focus
+  ---
+  duration_ms: 0.869967
+  type: 'test'
+  ...
+# Subtest: G4 headphones advice exists only in touch first-use/help in all nine languages
+ok 230 - G4 headphones advice exists only in touch first-use/help in all nine languages
+  ---
+  duration_ms: 0.24726
+  type: 'test'
+  ...
+# Subtest: G1 microphone removed during phone delay reports failure without a false cue
+ok 231 - G1 microphone removed during phone delay reports failure without a false cue
+  ---
+  duration_ms: 0.853946
+  type: 'test'
+  ...
+# Subtest: G3 actual completion path returns lost focus: normal
+ok 232 - G3 actual completion path returns lost focus: normal
+  ---
+  duration_ms: 1.413602
+  type: 'test'
+  ...
+# Subtest: G3 actual completion path returns lost focus: nothing heard
+ok 233 - G3 actual completion path returns lost focus: nothing heard
+  ---
+  duration_ms: 0.934275
+  type: 'test'
+  ...
+# Subtest: G3 actual completion path returns lost focus: retry
+ok 234 - G3 actual completion path returns lost focus: retry
+  ---
+  duration_ms: 1.00132
+  type: 'test'
+  ...
+# Subtest: G3 actual completion path returns lost focus: language
+ok 235 - G3 actual completion path returns lost focus: language
+  ---
+  duration_ms: 1.471773
+  type: 'test'
+  ...
+# Subtest: G3 actual completion path returns lost focus: show
+ok 236 - G3 actual completion path returns lost focus: show
+  ---
+  duration_ms: 2.068179
+  type: 'test'
+  ...
+# Subtest: G3 actual completion path returns lost focus: page command
+ok 237 - G3 actual completion path returns lost focus: page command
+  ---
+  duration_ms: 0.958629
+  type: 'test'
+  ...
+# Subtest: G3 actual completion path returns lost focus: interruption
+ok 238 - G3 actual completion path returns lost focus: interruption
+  ---
+  duration_ms: 0.940487
+  type: 'test'
+  ...
+# Subtest: G2 actual speech completion flushes queued Copy without changing voice rate
+ok 239 - G2 actual speech completion flushes queued Copy without changing voice rate
+  ---
+  duration_ms: 1.133219
+  type: 'test'
+  ...
+# Subtest: G2 a status scheduled just before speech also waits for its end
+ok 240 - G2 a status scheduled just before speech also waits for its end
+  ---
+  duration_ms: 0.899367
+  type: 'test'
+  ...
+# Subtest: G2 queued updates from an ended conversation are discarded
+ok 241 - G2 queued updates from an ended conversation are discarded
+  ---
+  duration_ms: 0.854453
+  type: 'test'
+  ...
+# Subtest: G2 translated labels are not rendered during speech
+ok 242 - G2 translated labels are not rendered during speech
+  ---
+  duration_ms: 1.184361
+  type: 'test'
+  ...
+# Subtest: G1 a microphone removed during language recording does not leave its caller waiting
+ok 243 - G1 a microphone removed during language recording does not leave its caller waiting
+  ---
+  duration_ms: 1.247872
+  type: 'test'
+  ...
+# Subtest: Brazilian forms are found, and the certain ones are changed to Portugal's Portuguese
+ok 244 - Brazilian forms are found, and the certain ones are changed to Portugal's Portuguese
+  ---
+  duration_ms: 160.102166
+  type: 'test'
+  ...
+# Subtest: the instructions spell out Portugal's words, 'estar a' and polite address without 'você'
+ok 245 - the instructions spell out Portugal's words, 'estar a' and polite address without 'você'
+  ---
+  duration_ms: 2.89207
+  type: 'test'
+  ...
+# Subtest: switched on: a Portuguese answer reaches the user in pt-PT
+ok 246 - switched on: a Portuguese answer reaches the user in pt-PT
+  ---
+  duration_ms: 101.494117
+  type: 'test'
+  ...
+# Subtest: switched off: nothing changes (Portuguese is not offered, the text is left alone)
+ok 247 - switched off: nothing changes (Portuguese is not offered, the text is left alone)
+  ---
+  duration_ms: 79.120884
+  type: 'test'
+  ...
+# Subtest: speech recognition sends Whisper the code pt when Portuguese is on, and never when it is off
+ok 248 - speech recognition sends Whisper the code pt when Portuguese is on, and never when it is off
+  ---
+  duration_ms: 27.36289
+  type: 'test'
+  ...
+# Subtest: spoken commands in Portugal's everyday and polite forms
+ok 249 - spoken commands in Portugal's everyday and polite forms
+  ---
+  duration_ms: 3.133168
+  type: 'test'
+  ...
+# Subtest: first disclosure precedes microphone; no language recording is required
+ok 250 - first disclosure precedes microphone; no language recording is required
+  ---
+  duration_ms: 5.922157
+  type: 'test'
+  ...
+# Subtest: return greeting skips heard disclosure and instructions
+ok 251 - return greeting skips heard disclosure and instructions
+  ---
+  duration_ms: 1.364939
+  type: 'test'
+  ...
+# Subtest: ending during disclosure never opens the microphone
+ok 252 - ending during disclosure never opens the microphone
+  ---
+  duration_ms: 1.1907
+  type: 'test'
+  ...
+# Subtest: ending clears conversation memory; finishing a recording preserves existing context
+ok 253 - ending clears conversation memory; finishing a recording preserves existing context
+  ---
+  duration_ms: 2.733961
+  type: 'test'
+  ...
+# Subtest: all six notices name the Swiss operator and distinguish aggregate counts from API chat storage
+ok 254 - all six notices name the Swiss operator and distinguish aggregate counts from API chat storage
+  ---
+  duration_ms: 1.014005
+  type: 'test'
+  ...
+# Subtest: microphone guide finishes before browser permission, and repeats after a failed request
+ok 255 - microphone guide finishes before browser permission, and repeats after a failed request
+  ---
+  duration_ms: 2.338976
+  type: 'test'
+  ...
+# Subtest: known guide is not repeated and touch guidance precedes the browser prompt
+ok 256 - known guide is not repeated and touch guidance precedes the browser prompt
+  ---
+  duration_ms: 3.071937
+  type: 'test'
+  ...
+# Subtest: return visit respects actual granted permission, not the stored guide
+ok 257 - return visit respects actual granted permission, not the stored guide
+  ---
+  duration_ms: 1.409167
+  type: 'test'
+  ...
+# Subtest: return visit respects actual prompt permission, not the stored guide
+ok 258 - return visit respects actual prompt permission, not the stored guide
+  ---
+  duration_ms: 1.169275
+  type: 'test'
+  ...
+# Subtest: return visit respects actual denied permission, not the stored guide
+ok 259 - return visit respects actual denied permission, not the stored guide
+  ---
+  duration_ms: 2.035689
+  type: 'test'
+  ...
+# Subtest: return visit respects actual unknown permission, not the stored guide
+ok 260 - return visit respects actual unknown permission, not the stored guide
+  ---
+  duration_ms: 1.000968
+  type: 'test'
+  ...
+# Subtest: granted permission skips guide even on a fresh visit
+ok 261 - granted permission skips guide even on a fresh visit
+  ---
+  duration_ms: 1.11677
+  type: 'test'
+  ...
+# Subtest: ending while permission is checked does not speak or capture
+ok 262 - ending while permission is checked does not speak or capture
+  ---
+  duration_ms: 0.939929
+  type: 'test'
+  ...
+# Subtest: permission query rejection and missing support fall back safely
+ok 263 - permission query rejection and missing support fall back safely
+  ---
+  duration_ms: 2.517334
+  type: 'test'
+  ...
+# Subtest: returning with granted microphone hears only the welcome
+ok 264 - returning with granted microphone hears only the welcome
+  ---
+  duration_ms: 2.437952
+  type: 'test'
+  ...
+# Subtest: voice does not tell Groq an ordinary caller has a disability
+ok 265 - voice does not tell Groq an ordinary caller has a disability
+  ---
+  duration_ms: 26.262886
+  type: 'test'
+  ...
+# Subtest: text API does not tell Groq an ordinary caller has a disability
+ok 266 - text API does not tell Groq an ordinary caller has a disability
+  ---
+  duration_ms: 6.393522
+  type: 'test'
+  ...
+# Subtest: the prompt change preserves a caller's own relevant words
+ok 267 - the prompt change preserves a caller's own relevant words
+  ---
+  duration_ms: 1.54978
+  type: 'test'
+  ...
+# Subtest: upstream errors do not leak echoed content into application logs or responses
+ok 268 - upstream errors do not leak echoed content into application logs or responses
+  ---
+  duration_ms: 360.763115
+  type: 'test'
+  ...
+# Subtest: empty and duplicated credentials cannot multiply routing capacity or expose keys
+ok 269 - empty and duplicated credentials cannot multiply routing capacity or expose keys
+  ---
+  duration_ms: 1.542824
+  type: 'test'
+  ...
+# Subtest: normal traffic stays on the first usable key, and records only measured tokens
+ok 270 - normal traffic stays on the first usable key, and records only measured tokens
+  ---
+  duration_ms: 0.381579
+  type: 'test'
+  ...
+# Subtest: definite 429 selects second then third key, respects cooldown, and separates model scopes
+ok 271 - definite 429 selects second then third key, respects cooldown, and separates model scopes
+  ---
+  duration_ms: 0.587823
+  type: 'test'
+  ...
+# Subtest: all rejected keys return the last response then suppress dispatch until retry is due
+ok 272 - all rejected keys return the last response then suppress dispatch until retry is due
+  ---
+  duration_ms: 0.61335
+  type: 'test'
+  ...
+# Subtest: network failure and uncertain POST are never replayed
+ok 273 - network failure and uncertain POST are never replayed
+  ---
+  duration_ms: 0.215224
+  type: 'test'
+  ...
+# Subtest: HTTP 400 does not silently switch accounts
+ok 274 - HTTP 400 does not silently switch accounts
+  ---
+  duration_ms: 0.129676
+  type: 'test'
+  ...
+# Subtest: HTTP 401 does not silently switch accounts
+ok 275 - HTTP 401 does not silently switch accounts
+  ---
+  duration_ms: 0.124147
+  type: 'test'
+  ...
+# Subtest: HTTP 403 does not silently switch accounts
+ok 276 - HTTP 403 does not silently switch accounts
+  ---
+  duration_ms: 0.088124
+  type: 'test'
+  ...
+# Subtest: HTTP 404 does not silently switch accounts
+ok 277 - HTTP 404 does not silently switch accounts
+  ---
+  duration_ms: 0.216278
+  type: 'test'
+  ...
+# Subtest: HTTP 432 does not silently switch accounts
+ok 278 - HTTP 432 does not silently switch accounts
+  ---
+  duration_ms: 0.284724
+  type: 'test'
+  ...
+# Subtest: HTTP 500 does not silently switch accounts
+ok 279 - HTTP 500 does not silently switch accounts
+  ---
+  duration_ms: 0.103308
+  type: 'test'
+  ...
+# Subtest: HTTP 503 does not silently switch accounts
+ok 280 - HTTP 503 does not silently switch accounts
+  ---
+  duration_ms: 0.053927
+  type: 'test'
+  ...
+# Subtest: billing/account access blocks never trigger alternate-account requests
+ok 281 - billing/account access blocks never trigger alternate-account requests
+  ---
+  duration_ms: 0.112428
+  type: 'test'
+  ...
+# Subtest: QA primary-only mode cannot spend another account allowance after 429
+ok 282 - QA primary-only mode cannot spend another account allowance after 429
+  ---
+  duration_ms: 0.116618
+  type: 'test'
+  ...
+# Subtest: missing primary credential cannot silently turn a secondary into the QA account
+ok 283 - missing primary credential cannot silently turn a secondary into the QA account
+  ---
+  duration_ms: 0.113955
+  type: 'test'
+  ...
+# Subtest: cancelled work cannot dispatch or fail over
+ok 284 - cancelled work cannot dispatch or fail over
+  ---
+  duration_ms: 0.12824
+  type: 'test'
+  ...
+# Subtest: Retry-After handles seconds, dates and malformed headers without a hot loop
+ok 285 - Retry-After handles seconds, dates and malformed headers without a hot loop
+  ---
+  duration_ms: 0.067837
+  type: 'test'
+  ...
+# Subtest: every privacy locale avoids claiming zero retention across unverified additional accounts
+ok 286 - every privacy locale avoids claiming zero retention across unverified additional accounts
+  ---
+  duration_ms: 1.965859
+  type: 'test'
+  ...
+# Subtest: real HTTP routes use three Groq and two Tavily credentials while QA remains primary-only
+ok 287 - real HTTP routes use three Groq and two Tavily credentials while QA remains primary-only
+  ---
+  duration_ms: 355.486115
+  type: 'test'
+  ...
+# Subtest: one valid voice request counts once, regardless of retained history
+ok 288 - one valid voice request counts once, regardless of retained history
+  ---
+  duration_ms: 403.31002
+  type: 'test'
+  ...
+# Subtest: model fallback and web-tool rounds add no extra question submissions
+ok 289 - model fallback and web-tool rounds add no extra question submissions
+  ---
+  duration_ms: 25.024215
+  type: 'test'
+  ...
+# Subtest: invalid requests and payloads without a latest user question do not count
+ok 290 - invalid requests and payloads without a latest user question do not count
+  ---
+  duration_ms: 22.940552
+  type: 'test'
+  ...
+# Subtest: synthetic flag alone, QA envelope and invalid QA requests never count
+ok 291 - synthetic flag alone, QA envelope and invalid QA requests never count
+  ---
+  duration_ms: 26.772578
+  type: 'test'
+  ...
+# Subtest: a failed answer still counts one submitted question and the text API remains excluded
+ok 292 - a failed answer still counts one submitted question and the text API remains excluded
+  ---
+  duration_ms: 25.541309
+  type: 'test'
+  ...
+# Subtest: a counter failure cannot prevent a validated voice question from being answered
+ok 293 - a counter failure cannot prevent a validated voice question from being answered
+  ---
+  duration_ms: 2.463383
+  type: 'test'
+  ...
+# Subtest: every language has the command and both sets of steps
+ok 294 - every language has the command and both sets of steps
+  ---
+  duration_ms: 4.054339
+  type: 'test'
+  ...
+# Subtest: the command speaks the browser steps; Safari and iPhone get the Apple steps
+ok 295 - the command speaks the browser steps; Safari and iPhone get the Apple steps
+  ---
+  duration_ms: 5.396603
+  type: 'test'
+  ...
+# Subtest: the assistant can run it when asked in other words
+ok 296 - the assistant can run it when asked in other words
+  ---
+  duration_ms: 0.262664
+  type: 'test'
+  ...
+# limits: REDIS_URL is not set, so usage counters reset when the server restarts.
+# Subtest: a timetable keeps its stops in order and says which way it travels, worked out from the times
+ok 297 - a timetable keeps its stops in order and says which way it travels, worked out from the times
+  ---
+  duration_ms: 6.340166
+  type: 'test'
+  ...
+# Subtest: a PDF that arrives as one long line is cut into pieces and the asked-for table is found
+ok 298 - a PDF that arrives as one long line is cut into pieces and the asked-for table is found
+  ---
+  duration_ms: 0.838498
+  type: 'test'
+  ...
+# Subtest: times written 4:01a or 11:44P count as times
+ok 299 - times written 4:01a or 11:44P count as times
+  ---
+  duration_ms: 1.878916
+  type: 'test'
+  ...
+# Subtest: a timetable whose times run down columns is flagged as unreliable instead of being read as rows
+ok 300 - a timetable whose times run down columns is flagged as unreliable instead of being read as rows
+  ---
+  duration_ms: 0.877398
+  type: 'test'
+  ...
+# Subtest: the page's own dates are found, also inside long PDF text, and the newest year is known
+ok 301 - the page's own dates are found, also inside long PDF text, and the newest year is known
+  ---
+  duration_ms: 3.472112
+  type: 'test'
+  ...
+# Subtest: a long article is split into parts at paragraph ends
+ok 302 - a long article is split into parts at paragraph ends
+  ---
+  duration_ms: 0.823511
+  type: 'test'
+  ...
+# Subtest: a page is read with Tavily Extract's advanced setting and every read is counted first
+ok 303 - a page is read with Tavily Extract's advanced setting and every read is counted first
+  ---
+  duration_ms: 5.820672
+  type: 'test'
+  ...
+# Subtest: DAILY_TAVILY_EXTRACTS limits page reads, and reads are counted when no limit is set
+ok 304 - DAILY_TAVILY_EXTRACTS limits page reads, and reads are counted when no limit is set
+  ---
+  duration_ms: 94.295377
+  type: 'test'
+  ...
+# Subtest: read_page gives the relevant part, the page's dates and useful links, never the whole page
+ok 305 - read_page gives the relevant part, the page's dates and useful links, never the whole page
+  ---
+  duration_ms: 7.727466
+  type: 'test'
+  ...
+# Subtest: read_page warns about a lost table layout and an old page instead of passing them on as facts
+ok 306 - read_page warns about a lost table layout and an old page instead of passing them on as facts
+  ---
+  duration_ms: 2.133487
+  type: 'test'
+  ...
+# Subtest: a long article is read in numbered parts
+ok 307 - a long article is read in numbered parts
+  ---
+  duration_ms: 2.011408
+  type: 'test'
+  ...
+# Subtest: a timetable question must read a page after searching, and the search excerpts shrink once it is read
+ok 308 - a timetable question must read a page after searching, and the search excerpts shrink once it is read
+  ---
+  duration_ms: 23.548793
+  type: 'test'
+  ...
+# Subtest: a named service with no word for train still counts as a timetable question
+ok 309 - a named service with no word for train still counts as a timetable question
+  ---
+  duration_ms: 6.444396
+  type: 'test'
+  ...
+# Subtest: a timetable answer gets at most two searches, each followed by a read, and after two unusable pages the model must answer
+ok 310 - a timetable answer gets at most two searches, each followed by a read, and after two unusable pages the model must answer
+  ---
+  duration_ms: 4.788044
+  type: 'test'
+  ...
+# Subtest: the same page is not read twice in one answer
+ok 311 - the same page is not read twice in one answer
+  ---
+  duration_ms: 1.596461
+  type: 'test'
+  ...
+# Subtest: when the model refuses the required read and wants to search again, the turn goes on instead of failing
+ok 312 - when the model refuses the required read and wants to search again, the turn goes on instead of failing
+  ---
+  duration_ms: 3.858751
+  type: 'test'
+  ...
+# Subtest: "check the website" after a search gets one push to read the page instead
+ok 313 - "check the website" after a search gets one push to read the page instead
+  ---
+  duration_ms: 3.589284
+  type: 'test'
+  ...
+# Subtest: reading aloud: part 1 by default, one part per turn, and the position goes back to the browser
+ok 314 - reading aloud: part 1 by default, one part per turn, and the position goes back to the browser
+  ---
+  duration_ms: 1.498617
+  type: 'test'
+  ...
+# Subtest: "continue" goes on from the part the browser says was read last
+ok 315 - "continue" goes on from the part the browser says was read last
+  ---
+  duration_ms: 3.213796
+  type: 'test'
+  ...
+# Subtest: ordinary chat does not carry the research rules
+ok 316 - ordinary chat does not carry the research rules
+  ---
+  duration_ms: 1.192905
+  type: 'test'
+  ...
+# Subtest: the browser keeps the reading position and sends it with the next question
+ok 317 - the browser keeps the reading position and sends it with the next question
+  ---
+  duration_ms: 0.576962
+  type: 'test'
+  ...
+# Subtest: the privacy notice says that page addresses go to Tavily and that page text is kept for 20 minutes, in every language
+ok 318 - the privacy notice says that page addresses go to Tavily and that page text is kept for 20 minutes, in every language
+  ---
+  duration_ms: 1.871694
+  type: 'test'
+  ...
+# Subtest: a per-minute token limit that frees up within seconds is waited for, then the same model is asked again
+ok 319 - a per-minute token limit that frees up within seconds is waited for, then the same model is asked again
+  ---
+  duration_ms: 1254.051191
+  type: 'test'
+  ...
+# Subtest: a long wait or a daily limit is not waited for
+ok 320 - a long wait or a daily limit is not waited for
+  ---
+  duration_ms: 1.744545
+  type: 'test'
+  ...
+# Subtest: a per-minute limit that frees up in 17 seconds is waited for, not answered by the fallback model
+ok 321 - a per-minute limit that frees up in 17 seconds is waited for, not answered by the fallback model
+  ---
+  duration_ms: 3.43022
+  type: 'test'
+  ...
+# Subtest: repeated short per-minute waits and a key cooling down are waited for within the answer's budget
+ok 322 - repeated short per-minute waits and a key cooling down are waited for within the answer's budget
+  ---
+  duration_ms: 5.91779
+  type: 'test'
+  ...
+# Subtest: once the answer's waiting budget is used up, the fallback model answers
+ok 323 - once the answer's waiting budget is used up, the fallback model answers
+  ---
+  duration_ms: 2.260488
+  type: 'test'
+  ...
+# Subtest: every model call in a turn passes the same waiting budget
+ok 324 - every model call in a turn passes the same waiting budget
+  ---
+  duration_ms: 1.396191
+  type: 'test'
+  ...
+# Subtest: no research model is called by default when Tavily is unavailable
+ok 325 - no research model is called by default when Tavily is unavailable
+  ---
+  duration_ms: 2.277423
+  type: 'test'
+  ...
+# Subtest: retired model overrides never trigger Groq calls
+ok 326 - retired model overrides never trigger Groq calls
+  ---
+  duration_ms: 1.215369
+  type: 'test'
+  ...
+# Subtest: working Tavily results are preserved without another model call
+ok 327 - working Tavily results are preserved without another model call
+  ---
+  duration_ms: 1.644582
+  type: 'test'
+  ...
+# Subtest: an explicitly configured research model can still be used
+ok 328 - an explicitly configured research model can still be used
+  ---
+  duration_ms: 0.878985
+  type: 'test'
+  ...
+# Subtest: an inaccessible custom model is blocked after its first error
+ok 329 - an inaccessible custom model is blocked after its first error
+  ---
+  duration_ms: 1.061843
+  type: 'test'
+  ...
+# Subtest: a transient rate limit does not permanently block a custom model
+ok 330 - a transient rate limit does not permanently block a custom model
+  ---
+  duration_ms: 0.86217
+  type: 'test'
+  ...
+# Subtest: current-information research never substitutes an unverified custom-model report
+ok 331 - current-information research never substitutes an unverified custom-model report
+  ---
+  duration_ms: 0.787913
+  type: 'test'
+  ...
+# Subtest: every language has every string
+ok 332 - every language has every string
+  ---
+  duration_ms: 222.27761
+  type: 'test'
+  ...
+# Subtest: page is rendered in the Accept-Language language
+ok 333 - page is rendered in the Accept-Language language
+  ---
+  duration_ms: 19.141991
+  type: 'test'
+  ...
+# Subtest: page has one h1, one main and an empty alert
+ok 334 - page has one h1, one main and an empty alert
+  ---
+  duration_ms: 3.246945
+  type: 'test'
+  ...
+# Subtest: raw templates and server files are not served
+ok 335 - raw templates and server files are not served
+  ---
+  duration_ms: 9.151142
+  type: 'test'
+  ...
+# Subtest: API errors are reported without leaking details
+ok 336 - API errors are reported without leaking details
+  ---
+  duration_ms: 43.214908
+  type: 'test'
+  ...
+# Subtest: legal pages exist in every language
+ok 337 - legal pages exist in every language
+  ---
+  duration_ms: 29.475251
+  type: 'test'
+  ...
+# Subtest: About is server-rendered in all six languages with the same confirmed profile and contact
+ok 338 - About is server-rendered in all six languages with the same confirmed profile and contact
+  ---
+  duration_ms: 17.68606
+  type: 'test'
+  ...
+# Subtest: About honours the language header and safely rejects malicious or unsupported language values
+ok 339 - About honours the language header and safely rejects malicious or unsupported language values
+  ---
+  duration_ms: 11.831004
+  type: 'test'
+  ...
+# Subtest: organizations page keeps the invitation without regional pilot references in all six languages
+ok 340 - organizations page keeps the invitation without regional pilot references in all six languages
+  ---
+  duration_ms: 21.129508
+  type: 'test'
+  ...
+# Subtest: organizations language safely follows the allowlisted URL then the header
+ok 341 - organizations language safely follows the allowlisted URL then the header
+  ---
+  duration_ms: 8.295352
+  type: 'test'
+  ...
+# Subtest: the original local portrait is served without external image or font requests
+ok 342 - the original local portrait is served without external image or font requests
+  ---
+  duration_ms: 7.748986
+  type: 'test'
+  ...
+# Subtest: home has three footer links; Privacy Policy and Terms sit next to Start (never more than three footer links)
+ok 343 - home has three footer links; Privacy Policy and Terms sit next to Start (never more than three footer links)
+  ---
+  duration_ms: 10.476835
+  type: 'test'
+  ...
+# Subtest: security headers are set
+ok 344 - security headers are set
+  ---
+  duration_ms: 1.551484
+  type: 'test'
+  ...
+# Subtest: reply language detection picks the language the text is written in
+ok 345 - reply language detection picks the language the text is written in
+  ---
+  duration_ms: 0.911856
+  type: 'test'
+  ...
+# Subtest: test organization uses neutral branding without the public app icons
+ok 346 - test organization uses neutral branding without the public app icons
+  ---
+  duration_ms: 3.182576
+  type: 'test'
+  ...
+# Subtest: the start instruction says Space in every language, never Alt+Shift+T
+ok 347 - the start instruction says Space in every language, never Alt+Shift+T
+  ---
+  duration_ms: 0.930226
+  type: 'test'
+  ...
+# Subtest: the Start button no longer announces Alt+Shift+T to screen readers
+ok 348 - the Start button no longer announces Alt+Shift+T to screen readers
+  ---
+  duration_ms: 0.185714
+  type: 'test'
+  ...
+# Subtest: aggregate counts include refreshes without identifying or deduplicating visitors
+ok 349 - aggregate counts include refreshes without identifying or deduplicating visitors
+  ---
+  duration_ms: 68.009746
+  type: 'test'
+  ...
+# Subtest: old visit beacons are harmless no-ops and cannot inject identities into counts
+ok 350 - old visit beacons are harmless no-ops and cannot inject identities into counts
+  ---
+  duration_ms: 41.74787
+  type: 'test'
+  ...
+# Mon, 28 Dec 2026 17:59:07 GMT router deprecated handlers that are Promise-like are deprecated, use a native Promise instead at node_modules/router/lib/route.js:157:13
+# Subtest: private counter is protected, uncacheable and labels counts as visits not people
+ok 351 - private counter is protected, uncacheable and labels counts as visits not people
+  ---
+  duration_ms: 17.913337
+  type: 'test'
+  ...
+# Subtest: reset requires the private form token even with valid Basic credentials
+ok 352 - reset requires the private form token even with valid Basic credentials
+  ---
+  duration_ms: 27.206215
+  type: 'test'
+  ...
+# Subtest: public database TLS verifies certificates and URL options cannot disable it
+ok 353 - public database TLS verifies certificates and URL options cannot disable it
+  ---
+  duration_ms: 2.939638
+  type: 'test'
+  ...
+# Subtest: migration removes identifier tables and stores only date/count aggregates
+ok 354 - migration removes identifier tables and stores only date/count aggregates
+  ---
+  duration_ms: 2.384839
+  type: 'test'
+  ...
+# Subtest: failed aggregate writes preserve the batch and do not duplicate on retry
+ok 355 - failed aggregate writes preserve the batch and do not duplicate on retry
+  ---
+  duration_ms: 3.78165
+  type: 'test'
+  ...
+# Subtest: cleanup applies seven-day aggregate retention without reading visitor records
+ok 356 - cleanup applies seven-day aggregate retention without reading visitor records
+  ---
+  duration_ms: 1.940726
+  type: 'test'
+  ...
+# Subtest: visits and voice questions are independent day-only counters in memory and the database
+ok 357 - visits and voice questions are independent day-only counters in memory and the database
+  ---
+  duration_ms: 4.02743
+  type: 'test'
+  ...
+# Subtest: seven Zurich calendar days, not UTC dates or 168 elapsed hours, govern both counters
+ok 358 - seven Zurich calendar days, not UTC dates or 168 elapsed hours, govern both counters
+  ---
+  duration_ms: 4.797914
+  type: 'test'
+  ...
+# Subtest: private activity page labels submitted voice questions without claiming answered or human counts
+ok 359 - private activity page labels submitted voice questions without claiming answered or human counts
+  ---
+  duration_ms: 16.394117
+  type: 'test'
+  ...
+# Subtest: database reset clears both aggregates with the existing date-only table delete
+ok 360 - database reset clears both aggregates with the existing date-only table delete
+  ---
+  duration_ms: 1.866777
+  type: 'test'
+  ...
+# Subtest: capability check exposes only safe model/configuration contract
+ok 361 - capability check exposes only safe model/configuration contract
+  ---
+  duration_ms: 183.653695
+  type: 'test'
+  ...
+# Subtest: actual chat counts both model calls, permits only one search, reports usage
+ok 362 - actual chat counts both model calls, permits only one search, reports usage
+  ---
+  duration_ms: 103.540233
+  type: 'test'
+  ...
+# Subtest: exhausted tokens refuse paid dispatch and exhausted search makes no Tavily call
+ok 363 - exhausted tokens refuse paid dispatch and exhausted search makes no Tavily call
+  ---
+  duration_ms: 22.568083
+  type: 'test'
+  ...
+# Subtest: actual speech route charges measured audio, before contacting provider
+ok 364 - actual speech route charges measured audio, before contacting provider
+  ---
+  duration_ms: 16.803584
+  type: 'test'
+  ...
+# Subtest: missing explicit synthetic label rejects budget envelope
+ok 365 - missing explicit synthetic label rejects budget envelope
+  ---
+  duration_ms: 4.100756
+  type: 'test'
+  ...
+# Subtest: empty or malformed chat inputs never dispatch a paid provider request
+ok 366 - empty or malformed chat inputs never dispatch a paid provider request
+  ---
+  duration_ms: 9.834086
+  type: 'test'
+  ...
+# Subtest: ordinary requests do not acquire accounting or quotas
+ok 367 - ordinary requests do not acquire accounting or quotas
+  ---
+  duration_ms: 1.954462
+  type: 'test'
+  ...
+# Subtest: QA reserves before dispatch, refunds only measured usage and bounds tool calls
+ok 368 - QA reserves before dispatch, refunds only measured usage and bounds tool calls
+  ---
+  duration_ms: 1.076542
+  type: 'test'
+  ...
+# Subtest: no provider dispatch when token allowance is too small
+ok 369 - no provider dispatch when token allowance is too small
+  ---
+  duration_ms: 0.446754
+  type: 'test'
+  ...
+# Subtest: unknown/failing usage keeps its reservation; third hidden call refused
+ok 370 - unknown/failing usage keeps its reservation; third hidden call refused
+  ---
+  duration_ms: 0.756585
+  type: 'test'
+  ...
+# Subtest: concurrent async requests cannot share QA accounting
+ok 371 - concurrent async requests cannot share QA accounting
+  ---
+  duration_ms: 5.932783
+  type: 'test'
+  ...
+# Subtest: conversation history sent to the model is capped, newest messages kept
+ok 372 - conversation history sent to the model is capped, newest messages kept
+  ---
+  duration_ms: 2.452275
+  type: 'test'
+  ...
+# Subtest: the research rules no longer repeat the "read a long article aloud" sentence
+ok 373 - the research rules no longer repeat the "read a long article aloud" sentence
+  ---
+  duration_ms: 0.482559
+  type: 'test'
+  ...
+# Subtest: when tools are switched off for the last call, the tool list is not sent
+ok 374 - when tools are switched off for the last call, the tool list is not sent
+  ---
+  duration_ms: 325.956783
+  type: 'test'
+  ...
+# Subtest: a forced tool call sends only that tool
+ok 375 - a forced tool call sends only that tool
+  ---
+  duration_ms: 0.280573
+  type: 'test'
+  ...
+1..375
+# tests 375
+# suites 0
+# pass 372
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 5821.570393
