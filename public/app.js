@@ -115,10 +115,6 @@
   function isOtherControl(el) {
     return !!(el && el.closest && el !== talkBtn && el.closest("button, a, input, select, textarea, [contenteditable]"));
   }
-  function isTalkShortcut(e) {
-    return e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey &&
-      (e.code === "KeyT" || String(e.key).toLowerCase() === "t");
-  }
   function micErrorKey(e) {
     return e && (e.name === "NotAllowedError" || e.name === "PermissionDeniedError") ? "errMicDenied" : "errMic";
   }
@@ -126,7 +122,7 @@
     document.addEventListener(ev, function (e) {
       // The screen reader says little when the main control is pressed,
       // so only pause the mic briefly then.
-      var talk = e.target === talkBtn || (e.type === "keydown" && isTalkShortcut(e));
+      var talk = e.target === talkBtn;
       muteFor(talk && !IS_TOUCH ? 300 : 1500);
     }, { capture: true, passive: true });
   });
@@ -1376,7 +1372,9 @@
     if (!active) return startConversation(false);
     return togglePause();
   }
-  var ctrlTap = C.createCtrlTap(function () { if (active) togglePause(); });
+  // A lone Ctrl tap ends the conversation (2026-12-28 owner: Ctrl does what Escape did; Escape no
+  // longer ends it and Alt+Shift+T is gone). Space starts it.
+  var ctrlTap = C.createCtrlTap(function () { if (active) endConversation(); });
   document.addEventListener("keydown", ctrlTap.keydown);
   document.addEventListener("keyup", ctrlTap.keyup);
   window.addEventListener("blur", ctrlTap.reset);
@@ -1385,17 +1383,14 @@
   endBtn.addEventListener("click", function () { endConversation(); });
 
   document.addEventListener("keydown", function (e) {
-    if (isTalkShortcut(e)) {
-      e.preventDefault();
-      if (!e.repeat) {
-        if (!afterSpeech(function () { talkBtn.focus(); })) talkBtn.focus();
-        onTalkPress();
-      }
-      return;
-    }
-    // Escape ends the conversation (when the screen reader lets the key through).
-    if (active && e.key === "Escape" && !e.repeat) { endConversation(); return; }
-
+    // Space starts the conversation from anywhere on the page. On the focused Start button the
+    // browser's own Space press does it; other controls and text fields keep their Space.
+    var space = e.key === " " || e.code === "Space";
+    if (!space || active || e.repeat || e.altKey || e.shiftKey || e.ctrlKey || e.metaKey) return;
+    if (e.target === talkBtn || isOtherControl(e.target)) return;
+    e.preventDefault();
+    if (!afterSpeech(function () { talkBtn.focus(); })) talkBtn.focus();
+    onTalkPress();
   });
 
   langBtn.addEventListener("click", function toggleLanguages() {

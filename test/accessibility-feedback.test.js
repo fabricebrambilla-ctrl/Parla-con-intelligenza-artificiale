@@ -88,17 +88,9 @@ test('old permission completion cannot clear or refocus a newer pending explanat
  request.resolve(media);await assert.rejects(old,{name:'AbortError'});assert.equal(events.length,count);assert.match(c.micPermission.textContent,/Choose Allow/);assert.equal(c.document.activeElement,c.micPermission);
  newer.resolve(media);await latest;assert.equal(c.document.activeElement,c.talkBtn);
 });
-function keyboard(){
- const c=vm.createContext({active:true,afterSpeech:()=>false,talkBtn:{focus(){c.focused=true;}},onTalkPress(){c.talked=(c.talked||0)+1;},endConversation(){},document:{addEventListener(type,fn){c.handler=fn;}}});
- vm.runInContext(app.slice(app.indexOf('  function isOtherControl'),app.indexOf('  ["keydown"')),c);
- const start=app.indexOf('  document.addEventListener("keydown", function (e) {\n    if (isTalkShortcut');vm.runInContext(app.slice(start,app.indexOf('\n\n  langBtn.addEventListener',start)),c);return c;
-}
-test('Talk shortcut works from footer; Space stays native on links',()=>{
- const c=keyboard(),link={closest:()=>true},e={key:'T',code:'KeyT',altKey:true,shiftKey:true,target:link,preventDefault(){this.prevented=true;}};c.handler(e);assert.equal(e.prevented,true);assert.equal(c.talked,1);assert.equal(c.focused,true);c.handler({key:' ',target:link,preventDefault(){throw Error('Space on link must remain native');}});assert.equal(c.talked,1);
-});
-test('shortcut repeats suppressed; other modifier combinations rejected',()=>{
- const c=keyboard(),e={key:'T',code:'KeyT',altKey:true,shiftKey:true,repeat:true,preventDefault(){}};c.handler(e);assert.equal(c.talked,undefined);assert.equal(c.isTalkShortcut({...e,ctrlKey:true}),false);
-});
+// 2026-12-28 owner removed the Alt+Shift+T shortcut ("NEVER alt shift t"). Space to start, Space staying
+// native on links and other controls, and Ctrl ending the conversation are covered in
+// test/ctrl-ends-space-starts.test.js.
 test('all languages and HTML expose permission guidance and shortcut',()=>{
  for(const lang of ['en','it','fr','bg','ru','zh'])for(const key of ['micShort','errMicDenied','pause'])assert.ok(I.S[lang][key],`${lang}/${key}`);
  const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');const guidance=html.match(/<div id="micPermission"[^>]*>/)[0];

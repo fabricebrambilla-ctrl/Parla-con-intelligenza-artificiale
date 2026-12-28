@@ -1,0 +1,7 @@
+help: Press Space to start the conversation. Press Ctrl to end the conversation.
+aria-keyshortcuts: null
+before: Start conversation / state=null / end hidden=undefined
+after Alt+Shift+T: Start conversation / state=null / end hidden=undefined
+after Space: Start conversation / state=processing / end hidden=undefined
+after Escape: Start conversation / state=processing / end hidden=undefined
+after Ctrl tap: Start conversation / state=idle / end hidden=undefined

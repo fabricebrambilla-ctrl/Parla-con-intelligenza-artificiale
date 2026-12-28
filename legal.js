@@ -23,7 +23,7 @@ const ACCESSIBILITY = {
       ],
       [
         "使い方",
-        "自由に話してください。電車の時刻、レストラン、最新のニュースなどを聞けます。話しかけると私の声を中断できます。使い方をもう一度、または機能の説明を頼めます。もっと速く話して、日本語に切り替えて、マイクを変更してと言えます。 Ctrl で一時停止できます。 メインボタンを使うか、一時停止と言ってください。"
+        "自由に話してください。電車の時刻、レストラン、最新のニュースなどを聞けます。話しかけると私の声を中断できます。使い方をもう一度、または機能の説明を頼めます。もっと速く話して、日本語に切り替えて、マイクを変更してと言えます。 Ctrl で会話を終了できます。 メインボタンを使うか、一時停止と言ってください。"
       ],
       [
         "使える音声コマンド",
@@ -34,12 +34,12 @@ const ACCESSIBILITY = {
           "「マイクを変更」：次のマイクに切り替えます。",
           "「ヘルプ」：使えるコマンドを聞きます。",
           "「さようなら」：会話を終了します。",
-          "一時停止しました。ボタンまたは Ctrl で再開できます。"
+          "一時停止しました。ボタンで再開できます。"
         ]
       ],
       [
         "スクリーンリーダーの操作",
-        "Tab または Shift+Tab でブラウザーの選択肢を移動し、Enter で決定します。 Ctrl で一時停止できます。 メインボタンを使うか、一時停止と言ってください。"
+        "Tab または Shift+Tab でブラウザーの選択肢を移動し、Enter で決定します。 Ctrl で会話を終了できます。 メインボタンを使うか、一時停止と言ってください。"
       ],
       [
         "想定する環境",
@@ -47,7 +47,7 @@ const ACCESSIBILITY = {
       ],
       [
         "既知の制限",
-        "音声による中断とエコー軽減を実装しましたが、実機での確認が必要です。スピーカーやスクリーンリーダーの声が入り込むことがあります。NVDA や JAWS が Ctrl を受け取る場合はメインボタンを使ってください。一時停止ではマイクが閉じるため、ボタンか Ctrl で再開します。自動チェックは視覚障害者によるテストの代わりにはなりません。"
+        "音声による中断とエコー軽減を実装しましたが、実機での確認が必要です。スピーカーやスクリーンリーダーの声が入り込むことがあります。NVDA や JAWS が Ctrl を受け取る場合はメインボタンを使ってください。一時停止ではマイクが閉じるため、ボタンで再開します。自動チェックは視覚障害者によるテストの代わりにはなりません。"
       ],
       [
         "ご意見",
@@ -71,7 +71,7 @@ const ACCESSIBILITY = {
       ],
       [
         "How to use it",
-        "Talk freely. Ask about train times, restaurants or the latest news. Speak to interrupt me. Ask me to repeat the instructions or explain any function. Say talk faster, change language to English, or change microphone. Press Ctrl to pause. Use the main button or say pause."
+        "Talk freely. Ask about train times, restaurants or the latest news. Speak to interrupt me. Ask me to repeat the instructions or explain any function. Say talk faster, change language to English, or change microphone. Press Ctrl to end the conversation. Use the main button or say pause."
       ],
       [
         "Things you can say",
@@ -82,12 +82,12 @@ const ACCESSIBILITY = {
           "“Change microphone”: use the next microphone.",
           "“Help”: hear what you can say.",
           "“Goodbye”: end the conversation.",
-          "Paused. Press the button or Ctrl to resume."
+          "Paused. Press the button to resume."
         ]
       ],
       [
         "Commands for your screen reader",
-        "Use Tab or Shift+Tab between browser choices, then Enter. Press Ctrl to pause. Use the main button or say pause."
+        "Use Tab or Shift+Tab between browser choices, then Enter. Press Ctrl to end the conversation. Use the main button or say pause."
       ],
       [
         "Supported screen readers and devices",
@@ -95,7 +95,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Known limitations",
-        "Speech interruption and echo reduction are implemented, awaiting real-device confirmation. Speakers or screen readers can still cause echo. NVDA or JAWS may intercept Ctrl; use the main button if it does not reach the page. Pausing closes the microphone, so resume with the button or Ctrl. Automatic checks do not replace testing with blind users."
+        "Speech interruption and echo reduction are implemented, awaiting real-device confirmation. Speakers or screen readers can still cause echo. NVDA or JAWS may intercept Ctrl; use the main button if it does not reach the page. Pausing closes the microphone, so resume with the button. Automatic checks do not replace testing with blind users."
       ],
       [
         "Feedback",
@@ -119,7 +119,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Come si usa",
-        "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente, parla italiano o cambia microfono. Premi Ctrl per mettere in pausa. Usa il pulsante principale o di’ pausa."
+        "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente, parla italiano o cambia microfono. Premi Ctrl per terminare la conversazione. Usa il pulsante principale o di’ pausa."
       ],
       [
         "Cosa puoi dire",
@@ -130,12 +130,12 @@ const ACCESSIBILITY = {
           "“Cambia microfono”: usa il microfono successivo.",
           "«Aiuto»: senti cosa puoi dire.",
           "«Arrivederci»: termini la conversazione.",
-          "In pausa. Premi il pulsante o Ctrl per riprendere."
+          "In pausa. Premi il pulsante per riprendere."
         ]
       ],
       [
         "Comandi per il tuo lettore di schermo",
-        "Usa Tab o Maiusc+Tab tra le opzioni del browser, poi Invio. Premi Ctrl per mettere in pausa. Usa il pulsante principale o di’ pausa."
+        "Usa Tab o Maiusc+Tab tra le opzioni del browser, poi Invio. Premi Ctrl per terminare la conversazione. Usa il pulsante principale o di’ pausa."
       ],
       [
         "Lettori di schermo e dispositivi supportati",
@@ -143,7 +143,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Limiti noti",
-        "Interruzione vocale e riduzione dell’eco implementate, in attesa di verifica su dispositivi reali. Altoparlanti e lettori di schermo possono causare eco. NVDA o JAWS possono intercettare Ctrl: usa il pulsante se non funziona. La pausa chiude il microfono: riprendi con il pulsante o Ctrl. I controlli automatici non sostituiscono le prove con utenti ciechi."
+        "Interruzione vocale e riduzione dell’eco implementate, in attesa di verifica su dispositivi reali. Altoparlanti e lettori di schermo possono causare eco. NVDA o JAWS possono intercettare Ctrl: usa il pulsante se non funziona. La pausa chiude il microfono: riprendi con il pulsante. I controlli automatici non sostituiscono le prove con utenti ciechi."
       ],
       [
         "Segnalazioni",
@@ -167,7 +167,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Comment l'utiliser",
-        "Parlez librement. Demandez des horaires de train, des restaurants ou les dernières nouvelles. Parlez pour m’interrompre. Demandez-moi de répéter les instructions ou d’expliquer une fonction. Dites parle plus vite, parle français ou change de microphone. Appuyez sur Ctrl pour mettre en pause. Utilisez le bouton principal ou dites pause."
+        "Parlez librement. Demandez des horaires de train, des restaurants ou les dernières nouvelles. Parlez pour m’interrompre. Demandez-moi de répéter les instructions ou d’expliquer une fonction. Dites parle plus vite, parle français ou change de microphone. Appuyez sur Ctrl pour terminer la conversation. Utilisez le bouton principal ou dites pause."
       ],
       [
         "Ce que vous pouvez dire",
@@ -178,12 +178,12 @@ const ACCESSIBILITY = {
           "« Changer de microphone » : utiliser le microphone suivant.",
           "« Aide » : entendre ce que vous pouvez dire.",
           "« Au revoir » : terminer la conversation.",
-          "En pause. Appuyez sur le bouton ou Ctrl pour reprendre."
+          "En pause. Appuyez sur le bouton pour reprendre."
         ]
       ],
       [
         "Commandes pour votre lecteur d'écran",
-        "Utilisez Tab ou Maj+Tab entre les choix du navigateur, puis Entrée. Appuyez sur Ctrl pour mettre en pause. Utilisez le bouton principal ou dites pause."
+        "Utilisez Tab ou Maj+Tab entre les choix du navigateur, puis Entrée. Appuyez sur Ctrl pour terminer la conversation. Utilisez le bouton principal ou dites pause."
       ],
       [
         "Lecteurs d'écran et appareils pris en charge",
@@ -191,7 +191,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Limites connues",
-        "L’interruption vocale et la réduction de l’écho sont implémentées, en attente de vérification sur appareils réels. Les haut-parleurs et lecteurs d’écran peuvent produire de l’écho. NVDA ou JAWS peuvent intercepter Ctrl : utilisez alors le bouton. La pause ferme le microphone : reprenez avec le bouton ou Ctrl. Les contrôles automatiques ne remplacent pas les essais avec des personnes aveugles."
+        "L’interruption vocale et la réduction de l’écho sont implémentées, en attente de vérification sur appareils réels. Les haut-parleurs et lecteurs d’écran peuvent produire de l’écho. NVDA ou JAWS peuvent intercepter Ctrl : utilisez alors le bouton. La pause ferme le microphone : reprenez avec le bouton. Les contrôles automatiques ne remplacent pas les essais avec des personnes aveugles."
       ],
       [
         "Vos retours",
@@ -215,7 +215,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Как се използва",
-        "Говорете свободно. Питайте за влакове, ресторанти или последните новини. Говорете, за да ме прекъснете. Поискайте да повторя инструкциите или да обясня функция. Кажете говори по-бързо, говори български или смени микрофона. Натиснете Ctrl за пауза. Използвайте главния бутон или кажете пауза."
+        "Говорете свободно. Питайте за влакове, ресторанти или последните новини. Говорете, за да ме прекъснете. Поискайте да повторя инструкциите или да обясня функция. Кажете говори по-бързо, говори български или смени микрофона. Натиснете Ctrl, за да приключите разговора. Използвайте главния бутон или кажете пауза."
       ],
       [
         "Какво можете да кажете",
@@ -226,12 +226,12 @@ const ACCESSIBILITY = {
           "„Смени микрофона“: използва следващия микрофон.",
           "„Помощ“: чувате какво можете да кажете.",
           "„Довиждане“: приключвате разговора.",
-          "На пауза. Натиснете бутона или Ctrl, за да продължите."
+          "На пауза. Натиснете бутона, за да продължите."
         ]
       ],
       [
         "Команди за вашия екранен четец",
-        "Използвайте Tab или Shift+Tab между опциите, после Enter. Натиснете Ctrl за пауза. Използвайте главния бутон или кажете пауза."
+        "Използвайте Tab или Shift+Tab между опциите, после Enter. Натиснете Ctrl, за да приключите разговора. Използвайте главния бутон или кажете пауза."
       ],
       [
         "Поддържани екранни четци и устройства",
@@ -239,7 +239,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Известни ограничения",
-        "Гласовото прекъсване и намаляването на ехото са реализирани, но очакват тестове на реални устройства. Говорителите и екранните четци могат да създадат ехо. NVDA или JAWS могат да прихванат Ctrl; тогава използвайте бутона. При пауза микрофонът се затваря: продължете с бутона или Ctrl. Автоматичните проверки не заменят тестовете с незрящи."
+        "Гласовото прекъсване и намаляването на ехото са реализирани, но очакват тестове на реални устройства. Говорителите и екранните четци могат да създадат ехо. NVDA или JAWS могат да прихванат Ctrl; тогава използвайте бутона. При пауза микрофонът се затваря: продължете с бутона. Автоматичните проверки не заменят тестовете с незрящи."
       ],
       [
         "Обратна връзка",
@@ -263,7 +263,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Как пользоваться",
-        "Говорите свободно. Спрашивайте о поездах, ресторанах или последних новостях. Говорите, чтобы меня перебить. Попросите повторить инструкции или объяснить функцию. Скажите говори быстрее, говори по-русски или смени микрофон. Нажмите Ctrl для паузы. Используйте главную кнопку или скажите пауза."
+        "Говорите свободно. Спрашивайте о поездах, ресторанах или последних новостях. Говорите, чтобы меня перебить. Попросите повторить инструкции или объяснить функцию. Скажите говори быстрее, говори по-русски или смени микрофон. Нажмите Ctrl, чтобы завершить разговор. Используйте главную кнопку или скажите пауза."
       ],
       [
         "Что можно сказать",
@@ -274,12 +274,12 @@ const ACCESSIBILITY = {
           "«Сменить микрофон»: использовать следующий микрофон.",
           "«Помощь»: услышать, что можно сказать.",
           "«До свидания»: завершить разговор.",
-          "Пауза. Нажмите кнопку или Ctrl, чтобы продолжить."
+          "Пауза. Нажмите кнопку, чтобы продолжить."
         ]
       ],
       [
         "Команды для вашей программы экранного доступа",
-        "Используйте Tab или Shift+Tab для выбора, затем Enter. Нажмите Ctrl для паузы. Используйте главную кнопку или скажите пауза."
+        "Используйте Tab или Shift+Tab для выбора, затем Enter. Нажмите Ctrl, чтобы завершить разговор. Используйте главную кнопку или скажите пауза."
       ],
       [
         "Поддерживаемые программы и устройства",
@@ -287,7 +287,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Известные ограничения",
-        "Голосовое прерывание и снижение эха реализованы, но требуют проверки на реальных устройствах. Динамики и экранные дикторы могут создавать эхо. NVDA или JAWS могут перехватить Ctrl; тогда используйте кнопку. Пауза закрывает микрофон: продолжите кнопкой или Ctrl. Автоматические проверки не заменяют тесты с незрячими пользователями."
+        "Голосовое прерывание и снижение эха реализованы, но требуют проверки на реальных устройствах. Динамики и экранные дикторы могут создавать эхо. NVDA или JAWS могут перехватить Ctrl; тогда используйте кнопку. Пауза закрывает микрофон: продолжите кнопкой. Автоматические проверки не заменяют тесты с незрячими пользователями."
       ],
       [
         "Обратная связь",
@@ -311,7 +311,7 @@ const ACCESSIBILITY = {
       ],
       [
         "如何使用",
-        "自由说话。可以询问火车时刻、餐厅或最新新闻。说话即可打断我。随时让我重复使用说明或解释功能。可以说说快一点、说中文或更换麦克风。 按 Ctrl 暂停。 使用主按钮或说暂停。"
+        "自由说话。可以询问火车时刻、餐厅或最新新闻。说话即可打断我。随时让我重复使用说明或解释功能。可以说说快一点、说中文或更换麦克风。 按 Ctrl 结束对话。 使用主按钮或说暂停。"
       ],
       [
         "您可以说的话",
@@ -322,12 +322,12 @@ const ACCESSIBILITY = {
           "“换麦克风”：使用下一个麦克风。",
           "“帮助”：听听您可以说什么。",
           "“再见”：结束对话。",
-          "已暂停。按按钮或 Ctrl 继续。"
+          "已暂停。按按钮继续。"
         ]
       ],
       [
         "读屏软件的操作方法",
-        "用 Tab 或 Shift+Tab 移动到浏览器选项，然后按回车。 按 Ctrl 暂停。 使用主按钮或说暂停。"
+        "用 Tab 或 Shift+Tab 移动到浏览器选项，然后按回车。 按 Ctrl 结束对话。 使用主按钮或说暂停。"
       ],
       [
         "支持的读屏软件和设备",
@@ -335,7 +335,7 @@ const ACCESSIBILITY = {
       ],
       [
         "已知限制",
-        "已实现语音打断和回声抑制，仍待真实设备验证。扬声器和屏幕阅读器仍可能产生回声。NVDA 或 JAWS 可能拦截 Ctrl，此时请使用主按钮。暂停会关闭麦克风，须用按钮或 Ctrl 继续。自动检查不能代替盲人用户测试。"
+        "已实现语音打断和回声抑制，仍待真实设备验证。扬声器和屏幕阅读器仍可能产生回声。NVDA 或 JAWS 可能拦截 Ctrl，此时请使用主按钮。暂停会关闭麦克风，须用按钮继续。自动检查不能代替盲人用户测试。"
       ],
       [
         "反馈",
@@ -359,7 +359,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Hoe het werkt",
-        "Praat vrijuit. Vraag naar treintijden, restaurants of het laatste nieuws. Praat om mij te onderbreken. Vraag mij de instructies te herhalen of een functie uit te leggen. Zeg praat sneller, spreek Nederlands of verander de microfoon. Druk op Ctrl om te pauzeren. Gebruik de hoofdknop of zeg pauze."
+        "Praat vrijuit. Vraag naar treintijden, restaurants of het laatste nieuws. Praat om mij te onderbreken. Vraag mij de instructies te herhalen of een functie uit te leggen. Zeg praat sneller, spreek Nederlands of verander de microfoon. Druk op Ctrl om het gesprek te beëindigen. Gebruik de hoofdknop of zeg pauze."
       ],
       [
         "Wat je kunt zeggen",
@@ -370,12 +370,12 @@ const ACCESSIBILITY = {
           "“Microfoon wijzigen”: gebruik de volgende microfoon.",
           "“Help”: hoor wat je kunt zeggen.",
           "“Tot ziens”: beëindig het gesprek.",
-          "Gepauzeerd. Druk op de knop of Ctrl om verder te gaan."
+          "Gepauzeerd. Druk op de knop om verder te gaan."
         ]
       ],
       [
         "Opdrachten voor je schermlezer",
-        "Gebruik Tab of Shift+Tab tussen de browseropties en daarna Enter. Druk op Ctrl om te pauzeren. Gebruik de hoofdknop of zeg pauze."
+        "Gebruik Tab of Shift+Tab tussen de browseropties en daarna Enter. Druk op Ctrl om het gesprek te beëindigen. Gebruik de hoofdknop of zeg pauze."
       ],
       [
         "Ondersteunde schermlezers en apparaten",
@@ -383,7 +383,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Bekende beperkingen",
-        "Spraakonderbreking en echovermindering zijn geïmplementeerd en wachten op tests op echte apparaten. Luidsprekers en schermlezers kunnen echo veroorzaken. NVDA of JAWS kan Ctrl onderscheppen; gebruik dan de hoofdknop. Pauzeren sluit de microfoon: hervat met de knop of Ctrl. Automatische controles vervangen geen tests met blinde gebruikers."
+        "Spraakonderbreking en echovermindering zijn geïmplementeerd en wachten op tests op echte apparaten. Luidsprekers en schermlezers kunnen echo veroorzaken. NVDA of JAWS kan Ctrl onderscheppen; gebruik dan de hoofdknop. Pauzeren sluit de microfoon: hervat met de knop. Automatische controles vervangen geen tests met blinde gebruikers."
       ],
       [
         "Feedback",
@@ -407,7 +407,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Como usar",
-        "Fale à vontade. Pergunte por horários de comboios, restaurantes ou notícias atuais. Fale para me interromper. Peça para repetir as instruções ou explicar uma função. Diga fala mais depressa, fala português ou muda o microfone. Prima Ctrl para pausar. Use o botão principal ou diga pausa."
+        "Fale à vontade. Pergunte por horários de comboios, restaurantes ou notícias atuais. Fale para me interromper. Peça para repetir as instruções ou explicar uma função. Diga fala mais depressa, fala português ou muda o microfone. Prima Ctrl para terminar a conversa. Use o botão principal ou diga pausa."
       ],
       [
         "O que pode dizer",
@@ -418,12 +418,12 @@ const ACCESSIBILITY = {
           "“Mudar de microfone”: usar o microfone seguinte.",
           "“Ajuda”: ouvir o que pode dizer.",
           "“Adeus”: terminar a conversa.",
-          "Em pausa. Prima o botão ou Ctrl para retomar."
+          "Em pausa. Prima o botão para retomar."
         ]
       ],
       [
         "Comandos para o seu leitor de ecrã",
-        "Use Tab ou Shift+Tab entre as opções do navegador e depois Enter. Prima Ctrl para pausar. Use o botão principal ou diga pausa."
+        "Use Tab ou Shift+Tab entre as opções do navegador e depois Enter. Prima Ctrl para terminar a conversa. Use o botão principal ou diga pausa."
       ],
       [
         "Leitores de ecrã e dispositivos suportados",
@@ -431,7 +431,7 @@ const ACCESSIBILITY = {
       ],
       [
         "Limitações conhecidas",
-        "A interrupção por voz e a redução de eco estão implementadas, a aguardar testes em dispositivos reais. As colunas e os leitores de ecrã podem causar eco. O NVDA ou o JAWS podem intercetar Ctrl; nesse caso, use o botão principal. A pausa fecha o microfone: retome com o botão ou Ctrl. Os testes automáticos não substituem os testes com pessoas cegas."
+        "A interrupção por voz e a redução de eco estão implementadas, a aguardar testes em dispositivos reais. As colunas e os leitores de ecrã podem causar eco. O NVDA ou o JAWS podem intercetar Ctrl; nesse caso, use o botão principal. A pausa fecha o microfone: retome com o botão. Os testes automáticos não substituem os testes com pessoas cegas."
       ],
       [
         "Comentários",
@@ -457,7 +457,7 @@ ACCESSIBILITY["pt-BR"] = {
     ],
     [
       "Como usar",
-      "Fale à vontade. Pergunte sobre horários de trens, restaurantes ou notícias atuais. Fale para me interromper. Peça para repetir as instruções ou explicar uma função. Diga fale mais rápido, fale português ou mude o microfone. Pressione Ctrl para pausar. Use o botão principal ou diga pausa."
+      "Fale à vontade. Pergunte sobre horários de trens, restaurantes ou notícias atuais. Fale para me interromper. Peça para repetir as instruções ou explicar uma função. Diga fale mais rápido, fale português ou mude o microfone. Pressione Ctrl para encerrar a conversa. Use o botão principal ou diga pausa."
     ],
     [
       "O que pode dizer",
@@ -468,12 +468,12 @@ ACCESSIBILITY["pt-BR"] = {
         "“Mudar de microfone”: usar o microfone seguinte.",
         "“Ajuda”: ouvir o que pode dizer.",
         "“Adeus”: terminar a conversa.",
-        "Em pausa. Pressione o botão ou Ctrl para continuar."
+        "Em pausa. Pressione o botão para continuar."
       ]
     ],
     [
       "Comandos para o seu leitor de tela",
-      "Use Tab ou Shift+Tab entre as opções do navegador e depois Enter. Pressione Ctrl para pausar. Use o botão principal ou diga pausa."
+      "Use Tab ou Shift+Tab entre as opções do navegador e depois Enter. Pressione Ctrl para encerrar a conversa. Use o botão principal ou diga pausa."
     ],
     [
       "Leitores de tela e dispositivos suportados",
@@ -481,7 +481,7 @@ ACCESSIBILITY["pt-BR"] = {
     ],
     [
       "Limitações conhecidas",
-      "A interrupção por voz e a redução de eco estão implementadas, aguardando testes em dispositivos reais. As alto-falantes e os leitores de tela podem causar eco. O NVDA ou o JAWS podem interceptar Ctrl; nesse caso, use o botão principal. A pausa fecha o microfone: continue com o botão ou Ctrl. Os testes automáticos não substituem os testes com pessoas cegas."
+      "A interrupção por voz e a redução de eco estão implementadas, aguardando testes em dispositivos reais. As alto-falantes e os leitores de tela podem causar eco. O NVDA ou o JAWS podem interceptar Ctrl; nesse caso, use o botão principal. A pausa fecha o microfone: continue com o botão. Os testes automáticos não substituem os testes com pessoas cegas."
     ],
     [
       "Comentários",
