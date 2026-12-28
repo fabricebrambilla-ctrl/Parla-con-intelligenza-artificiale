@@ -2,7 +2,7 @@
 // The private page: a secret address plus a password, for one person the owner chooses.
 // Off (404 like any unknown page) unless both variables are set on Render:
 //   PRIVATE_PATH      the secret part of the address: 24+ letters, digits, - or _
-//   PRIVATE_PASSWORD  12+ characters
+//   PRIVATE_PASSWORD  4+ characters (the owner chose to allow short ones; the secret address is the main protection)
 // The password is typed once per browser. After that a signed cookie, unreadable by scripts,
 // remembers it for 400 days (the most browsers allow), renewed at every visit. Changing either variable
 // signs everyone out. Never commit, log or link the address.
@@ -30,9 +30,9 @@ const text = (lang) => TEXT[lang] || TEXT.en;
 const secretPath = String(process.env.PRIVATE_PATH || "").trim().replace(/^["']+|["']+$/g, "").replace(/\/+$/, "").split("/").pop();
 const password = String(process.env.PRIVATE_PASSWORD || "").trim();
 const pathOk = /^[\w-]{24,200}$/.test(secretPath);
-const enabled = pathOk && password.length >= 12;
+const enabled = pathOk && password.length >= 4;
 if (!enabled && (secretPath || password)) {
-  console.warn("private page: off. PRIVATE_PATH needs 24+ letters, digits, - or _; PRIVATE_PASSWORD needs 12+ characters.");
+  console.warn("private page: off. PRIVATE_PATH needs 24+ letters, digits, - or _; PRIVATE_PASSWORD needs 4+ characters.");
 }
 const signingKey = enabled ? crypto.scryptSync(password, "private-access:" + secretPath, 32) : null;
 const sha = (s) => crypto.createHash("sha256").update(s).digest();
@@ -58,7 +58,7 @@ function install(app, { page, lang, htmlLang }) {
   // Right address, password missing or too short: say so instead of a puzzling "Not found".
   if (pathOk && !enabled) {
     app.get(url, (req, res) => res.status(503).set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" }).type("text")
-      .send(`The private page is not ready: PRIVATE_PASSWORD on Render is ${password ? "too short (it needs at least 12 characters)" : "missing"}.`));
+      .send(`The private page is not ready: PRIVATE_PASSWORD on Render is ${password ? "too short (it needs at least 4 characters)" : "missing"}.`));
   }
   if (!enabled) return;
   let minute = 0, failures = 0; // no visitor address is kept

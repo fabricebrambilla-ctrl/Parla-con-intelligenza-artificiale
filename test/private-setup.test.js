@@ -16,12 +16,12 @@ async function withServer(port, env, run) {
 }
 
 test("a missing or short password is explained at the right address only", async () => {
-  await withServer(4875, { PRIVATE_PATH: ADDRESS, PRIVATE_PASSWORD: "short" }, async (base) => {
+  await withServer(4875, { PRIVATE_PATH: ADDRESS, PRIVATE_PASSWORD: "abc" }, async (base) => {
     const r = await fetch(`${base}/${ADDRESS}`);
     assert.equal(r.status, 503);
     const body = await r.text();
     assert.match(body, /too short/);
-    assert.doesNotMatch(body, /short\b.*"short"/);
+    assert.doesNotMatch(body, /abc/);
     assert.equal((await fetch(`${base}/1${ADDRESS}`)).status, 404);
   });
   await withServer(4876, { PRIVATE_PATH: ADDRESS }, async (base) => assert.match(await (await fetch(`${base}/${ADDRESS}`)).text(), /missing/));
