@@ -41,7 +41,7 @@ test("the assistant can ask the page to open the language list, show the last an
 
 test("the browser carries out the command after the spoken reply", () => {
   assert.match(app, /var PAGE_COMMANDS = \{ choose_language: "ask", show_last_answer: "show", change_microphone: "mic",/);
-  assert.match(app, /var pageCmd = PAGE_COMMANDS\[r2\.command\];\s*if \(pageCmd\) return runCommand\(pageCmd\);/);
+  assert.match(app, /var pageCmd = PAGE_COMMANDS\[r2\.command\];\s*if \(ownBlocked\(pageCmd\)\) pageCmd = null;\s*if \(pageCmd\) return runCommand\(pageCmd\);/);
   assert.match(source, /\.\.\.\(command \? \{ command \} : \{\}\)/);
 });
 

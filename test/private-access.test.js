@@ -225,8 +225,8 @@ test("the private user's name is the heading, only after the password", async ()
   const c = "private_access=" + (await cookie()).split("private_access=")[1];
   for (const url of [SECRET, "/"]) {
     const page = await get(url, { Cookie: c });
-    assert.match(page, /<h1 data-i18n="ownTitle">Lilla&#39;s personal Artificial Intelligence<\/h1>/);
-    assert.match(page, /<title data-i18n="ownTitle">Lilla&#39;s/);
+    assert.match(page, /<h1 data-i18n="ownTitle">L&#39;Intelligenza Artificiale personale di Lilla<\/h1>/);
+    assert.match(page, /<title data-i18n="ownTitle">L&#39;Intelligenza/);
     assert.doesNotMatch(await get(url, {}), /Lilla/);
   }
 });
@@ -244,4 +244,23 @@ test("the private page has an app of its own, which opens there and is shown to 
   assert.match(home, /href="\/manifest\.webmanifest"/);
   assert.match(home, /data-i18n="installLabel" hidden>/);
   assert.doesNotMatch(home, /data-own-app|app\.webmanifest"/);
+});
+
+test("the private page is always Italian, with no way to change the language or the microphone", async () => {
+  const c = "private_access=" + (await cookie()).split("private_access=")[1];
+  const page = await (await fetch(BASE + SECRET + "?lang=fr", { headers: { Cookie: c, "Accept-Language": "en" } })).text();
+  assert.match(page, /<html lang="it">/);
+  assert.match(page, /<body data-own/);
+  assert.match(page, /<button id="lang"[^>]* hidden>/);
+  script = [
+    { stop: "tool_use", content: [{ type: "tool_use", id: "p1", name: "page_command", input: { command: "choose_language" } }] },
+    { content: [text("Hello.")] },
+  ];
+  const out = (await chat("Speak English", { cookie: await cookie(), lang: "en" })).at(-1);
+  assert.equal(out.lang, "it");
+  assert.equal(out.command, undefined);
+  assert.match(claudeCalls[0].body.system, /always reply in Italian/);
+  const home = await (await fetch(BASE + "/?lang=fr")).text();
+  assert.match(home, /<html lang="fr">/);
+  assert.doesNotMatch(home, /data-own|<button id="lang"[^>]* hidden>/);
 });

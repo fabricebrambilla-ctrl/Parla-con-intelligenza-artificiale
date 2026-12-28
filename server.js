@@ -127,7 +127,8 @@ function sendHtml(res, lang, html) {
 
 function renderPage(name,org) {
   return (req, res) => {
-    const lang = org && !req.get("accept-language") && !req.query.lang ? org.defaultLanguage : requestLang(req);
+    const own = !org && name === "index" && privateAccess.allowed(req);
+    const lang = own ? "it" : org && !req.get("accept-language") && !req.query.lang ? org.defaultLanguage : requestLang(req);
     let html = templates[name].replace(/\{\{(\w+)\}\}/g, (_, key) =>
       key === "htmlLang" ? I18N.META[lang].html : key === "pageLang" ? lang :
       key === "newLangs" ? I18N.GATED.filter(l => I18N.LANGS.includes(l)).join(" ") : escapeHtml(I18N.t(lang, key))
@@ -144,9 +145,11 @@ function renderPage(name,org) {
         .replace('<script src="/app.js">','<script src="/member-details.js"></script><script src="/org-client.js"></script><script src="/app.js">');
     }
     // After the password the page carries its user's name (the owner chose to keep it in the code).
-    if (!org && name === "index" && privateAccess.allowed(req)) {
-      const own = escapeHtml(I18N.t(lang, "ownTitle"));
-      html = html.replace(/data-i18n="(?:title|h1)">[^<]*</g, `data-i18n="ownTitle">${own}<`);
+    if (own) {
+      const title = escapeHtml(I18N.t(lang, "ownTitle"));
+      // Always Italian: no language button or list. The page script needs both elements, so they stay hidden.
+      html = html.replace("<body ", "<body data-own ").replace(/(<button id="lang" [^>]*)>/, "$1 hidden>");
+      html = html.replace(/data-i18n="(?:title|h1)">[^<]*</g, `data-i18n="ownTitle">${title}<`);
       if (privateAccess.isPrivatePage(req)) {
         // With the cookie, because only its owner may see this manifest.
         html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', `<link rel="manifest" href="${req.path}/app.webmanifest?lang=${lang}" crossorigin="use-credentials">\n  <meta name="apple-mobile-web-app-title" content="Lilla">`)
@@ -196,7 +199,7 @@ ${body}${pages === LEGAL.TERMS ? `\n    <p><a href="/privacy?lang=${lang}">${esc
 app.get("/instructions", renderLegal(INSTRUCTIONS));
 
 app.get("/", (req, res, next) => { if (privateAccess.allowed(req)) privateAccess.remember(res); next(); }, renderPage("index"));
-privateAccess.install(app, { memory: accountMemory, page: renderPage("index"), lang: requestLang, htmlLang: (l) => I18N.META[l].html, appName: (l) => I18N.t(l, "ownTitle") });
+privateAccess.install(app, { memory: accountMemory, page: renderPage("index"), lang: () => "it", htmlLang: (l) => I18N.META[l].html, appName: (l) => I18N.t(l, "ownTitle") });
 // History is no longer saved; old links go to the main page.
 app.get("/history", (req, res) => res.redirect(301, I18N.LANGS.includes(req.query.lang) ? "/?lang=" + req.query.lang : "/"));
 app.get("/privacy", renderLegal(LEGAL.PRIVACY));
@@ -366,12 +369,13 @@ app.post(
       if (buf.length < 2000) return res.json({ text: "" });
 
       // "auto": the language question, where we don't know the language yet.
-      const auto = req.query.lang === "auto";
+      const own = !qa.current() && privateAccess.allowed(req); // always Italian
+      const auto = !own && req.query.lang === "auto";
 
       const form = new FormData();
       form.append("file", new Blob([buf], { type: "audio/wav" }), "speech.wav");
       // Whisper takes only the language ("pt"), not the country: pt-BR is sent as "pt".
-      if (!auto) form.append("language", pickLang(req.query.lang).split("-")[0]);
+      if (!auto) form.append("language", own ? "it" : pickLang(req.query.lang).split("-")[0]);
       if (["email","phone"].includes(req.query.format)) form.append("prompt",req.query.format==="email"?"Spelled email address, such as a_b-c@example.org.":"Telephone number, country code and individual digits.");
       form.append("response_format", "verbose_json");
       form.append("temperature", "0");
@@ -923,7 +927,9 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
   let system = systemPrompt(lang, context);
   if (state) system += "\nUser settings (data): " + JSON.stringify(state).slice(0, 1000);
   if (device) system += "\n" + appCapabilities.description(device);
-  system += profileMemory.prompt(notes, inAccount) + `If asked which AI you are: Claude, made by Anthropic (model ${claude.MODEL}).\n`;
+  system += profileMemory.prompt(notes, inAccount) + `If asked which AI you are: Claude, made by Anthropic (model ${claude.MODEL}).\n` +
+    "On this page always reply in Italian, whatever language the user speaks; give single words or sentences in another language only when asked to translate. " +
+    "The language and the microphone cannot be changed here: never offer it.\n";
   const own = TOOLS.map((t) => t.function).filter((f) => !["web_search", "read_page"].includes(f.name));
   const runTool = async (name, args) => {
     if (name === "end_conversation") {
@@ -938,7 +944,7 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
       return { ok: true, shown: "The text is now on the page under the heading Last answer, with a Copy button." };
     }
     if (name === "page_command") {
-      if (!appCapabilities.commands.includes(args.command)) return { error: "Unknown command." };
+      if (!appCapabilities.commands.includes(args.command) || ["choose_language", "change_microphone", "list_microphones", "remember_microphone"].includes(args.command)) return { error: "Not available on this page." };
       command = args.command;
       return { ok: true, note: "The page does this right after your reply. Say only a short lead-in." };
     }
@@ -1203,9 +1209,9 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
   // Said once, even when the free AI takes over after Claude had started searching.
   let searching = false;
   try {
-    const lang = pickLang(req.body?.lang);
     // Only the private user is told which AI answered and why Claude did not.
     const isPrivate = privateAccess.allowed(req);
+    const lang = isPrivate ? "it" : pickLang(req.body?.lang);
     let answeredBy = claude.enabled() ? "free AI" : "free AI, because CLAUDE_API_PAID_KEY is missing";
     const { text, end, reading, box, command, explanation, memory } = await runChat({
       lang,
@@ -1223,7 +1229,7 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
     // that language (the user may have asked for an answer in another language).
     // `reading`: the page being read aloud in parts; the browser sends it back with the next question.
     // `box`: long content to show as text on the page instead of reading it all out.
-    send({ type: "reply", text, end, lang: I18N.detectLang(text, lang), ai_generated: true, ...(explanation?{explanation}:{}), ...(reading ? { reading } : {}), ...(box ? { box } : {}), ...(command ? { command } : {}), ...(memory ? { memory } : {}), ...(isPrivate ? { answered_by: answeredBy } : {}) });
+    send({ type: "reply", text, end, lang: isPrivate ? lang : I18N.detectLang(text, lang), ai_generated: true, ...(explanation?{explanation}:{}), ...(reading ? { reading } : {}), ...(box ? { box } : {}), ...(command ? { command } : {}), ...(memory ? { memory } : {}), ...(isPrivate ? { answered_by: answeredBy } : {}) });
     res.end();
   } catch (err) {
     logFailure("chat", err);

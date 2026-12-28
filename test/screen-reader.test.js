@@ -36,7 +36,7 @@ test("ordinary questions and every voice command pass unchanged", () => {
 function harness(heard) {
   const events = [];
   const c = vm.createContext({ C, SR, I, session: 1, state: "processing", lang: "it", member: null, mics: [], transcript: [], echoUntil: 0, spokenEcho: "", performance: { now: () => 1 },
-    device: {}, context: "", readingPage: null, pendingTalk: false, failures: 0, explanations: {}, lastSaid: "La risposta.", lastSaidLang: "it", resaid: "", PAGE_COMMANDS: {},
+    device: {}, context: "", readingPage: null, pendingTalk: false, failures: 0, explanations: {}, lastSaid: "La risposta.", lastSaidLang: "it", resaid: "", ownBlocked: () => false, PAGE_COMMANDS: {},
     privateMemory() {}, keepPrivateMemory() {}, startThinking() {}, stopThinking() {}, setState() {}, goReady: () => events.push("ready"), rememberAnswer() {}, voiceCommand: () => null, isGoodbye: () => false,
     api: async () => ({ text: heard }), chat: async (b) => { events.push("asked: " + b.messages.at(-1).content); return { text: "Ok", lang: "it" }; }, say: async (t) => { events.push("said: " + t); return false; }, tt: (k) => k, tk: (k) => k, fail: (k) => events.push(k) });
   vm.runInContext(app.slice(app.indexOf("  async function handleUtterance("), app.indexOf("  function announcePause(")), c);

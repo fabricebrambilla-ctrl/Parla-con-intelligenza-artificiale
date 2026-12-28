@@ -14,6 +14,17 @@
   var device = C.detectDevice(navigator, IS_TOUCH);
   var paused = false, continuous = false, speed = 1, spokenEcho = "", echoUntil = 0, resaid = "";
 
+  // The private page: always Italian, with nothing to change the language or the microphone (owner, 2026-12-28).
+  var OWN = document.body.hasAttribute("data-own");
+  var OWN_TEXT = {
+    greeting: "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente. Premi Ctrl per terminare la conversazione.",
+    greetingTouch: "Parla liberamente. Chiedi orari dei treni, ristoranti o notizie attuali. Parla per interrompermi. Chiedimi di ripetere le istruzioni o spiegare una funzione. Puoi dire parla più velocemente. Usa il pulsante principale o di’ pausa.",
+    voiceHelp: "Puoi dire: ripeti, mostra l'ultima risposta, oppure arrivederci."
+  };
+  function ownBlocked(cmd) {
+    return OWN && !!cmd && (cmd === "ask" || /^(mic|mics|remembermic|mic:.*)$/.test(cmd) || I.LANGS.indexOf(cmd) !== -1);
+  }
+
   // ---------- storage (never required to work) ----------
   var member=window.orgClient, explanations={};
   if(member && member.profile.speed)speed=C.clampSpeed(member.profile.speed);
@@ -44,17 +55,18 @@
     var pageParams = new URLSearchParams(window.location.search);
     if (pageParams.getAll("lang").length === 1) urlLang = pageParams.get("lang");
   } catch (e) {}
-  var lang = I.LANGS.indexOf(urlLang) !== -1 ? urlLang :
+  var lang = OWN ? "it" : I.LANGS.indexOf(urlLang) !== -1 ? urlLang :
     I.pick(get("lang") ? [get("lang")] : navigator.languages || [navigator.language]);
   var tt = function (key) { return I.t(lang, key); };
   // Same, but with the touch wording on phones and tablets.
-  var tk = function (key) { return IS_TOUCH && I.S[lang][key + "Touch"] ? tt(key + "Touch") : tt(key); };
+  var tk = function (key) { if (OWN && OWN_TEXT[key]) return IS_TOUCH && OWN_TEXT[key + "Touch"] || OWN_TEXT[key]; return IS_TOUCH && I.S[lang][key + "Touch"] ? tt(key + "Touch") : tt(key); };
 
   var talkBtn = $("talk"), endBtn = $("endConv"), langBtn = $("lang"),
       langsBox = $("langs"), alertBox = $("alert"), micPermission = $("micPermission"),
       micBtn = $("micBtn"), micsBox = $("mics"),
       lastBtn = $("lastBtn"), lastBox = $("lastBox"), lastText = $("lastText"), copyBtn = $("copyBtn"), copyStatus = $("copyStatus");
 
+  if (OWN) { langBtn.hidden = true; langsBox.hidden = true; }
   if (IS_TOUCH) $("helpText").setAttribute("data-i18n", "helpTouch");
   // Languages not switched on yet (see NEW_LANGUAGES) are not offered.
   (function () {
@@ -1182,6 +1194,7 @@
       var requestedMic = text.toLowerCase().replace(/^(?:use|switch to|usa|utilise|utilisez|използвай|используй|使用|使って|gebruik|usa o)\s+/u, "").trim();
       var named = mics.find(function(m) { return m.label.toLowerCase() === requestedMic; });
       if (named) cmd = "mic:" + named.label.toLowerCase();
+      if (ownBlocked(cmd)) cmd = null;
       // The speakers' own words picked up while the assistant was talking (for example "change microphone"
       // from the instructions) are not a request from the user.
       if (cmd && echo && C.isEchoOf(text, echo)) { stopThinking(); return goReady(); }
@@ -1225,6 +1238,7 @@
       if (r2.end) return endConversation();
       // The assistant asked the page to carry out one of its own commands.
       var pageCmd = PAGE_COMMANDS[r2.command];
+      if (ownBlocked(pageCmd)) pageCmd = null;
       if (pageCmd) return runCommand(pageCmd);
       goReady();
     } catch (e) {
@@ -1468,7 +1482,7 @@
   function closeMicList() { micsBox.hidden = true; micBtn.setAttribute("aria-expanded", "false"); }
   function renderMics() {
     if (active) return;
-    var show = mics.length >= 2, cur = currentMicId();
+    var show = !OWN && mics.length >= 2, cur = currentMicId();
     if (!show) {
       var hadFocus = document.activeElement === micBtn || micsBox.contains(document.activeElement);
       closeMicList();

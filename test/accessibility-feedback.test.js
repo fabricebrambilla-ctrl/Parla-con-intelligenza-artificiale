@@ -113,7 +113,7 @@ test('changing the page language keeps About and legal links in that language',(
 test('an allowlisted return-link language wins over browser preferences; invalid values stay out',()=>{
  const language=app.slice(app.indexOf('  var urlLang = null;'),app.indexOf('  var tt = function'));
  function pick(search,saved,languages){
-  const c=vm.createContext({I,get:()=>saved,navigator:{languages},window:{location:{search}},URLSearchParams});
+  const c=vm.createContext({OWN:false,I,get:()=>saved,navigator:{languages},window:{location:{search}},URLSearchParams});
   vm.runInContext(language,c);return c.lang;
  }
  assert.equal(pick('?lang=it','en',['fr']),'it');
