@@ -102,7 +102,7 @@ test('shortcut repeats suppressed; other modifier combinations rejected',()=>{
 test('all languages and HTML expose permission guidance and shortcut',()=>{
  for(const lang of ['en','it','fr','bg','ru','zh'])for(const key of ['micShort','errMicDenied','pause'])assert.ok(I.S[lang][key],`${lang}/${key}`);
  const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');const guidance=html.match(/<div id="micPermission"[^>]*>/)[0];
- assert.match(guidance,/tabindex="-1"/);assert.doesNotMatch(guidance,/role=|aria-live=|aria-atomic=/);assert.match(html,/aria-keyshortcuts="Alt\+Shift\+T"/);
+ assert.match(guidance,/tabindex="-1"/);assert.doesNotMatch(guidance,/role=|aria-live=|aria-atomic=/);assert.doesNotMatch(html,/aria-keyshortcuts="Alt\+Shift\+T"/); // 2026-12-28 owner: instructions say Space, not Alt+Shift+T
 });
 
 test('changing the page language keeps About and legal links in that language',()=>{

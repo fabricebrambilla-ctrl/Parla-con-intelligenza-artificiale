@@ -53,7 +53,7 @@
   function renderTexts() {
     if (afterSpeech(renderTexts)) return;
     I.applyPage(lang);
-    $("helpText").textContent = tk("help") + (IS_TOUCH ? "" : " " + tt("shortcutHelp"));
+    $("helpText").textContent = (IS_TOUCH ? "" : tt("shortcutHelp") + " ") + tk("help");
     if (micPermission.textContent) micPermission.textContent = micShortText();
     talkBtn.textContent = active ? tt(paused ? "resume" : "pause") : tt("start");
     endBtn.textContent = tt("end");

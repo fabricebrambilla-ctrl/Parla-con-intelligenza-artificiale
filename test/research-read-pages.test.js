@@ -352,3 +352,43 @@ test("a long wait or a daily limit is not waited for", async () => {
   assert.ok(Date.now() - t0 < 500);
   assert.deepEqual(h.models, ["big", "small"], "the smaller model answers at once");
 });
+
+// 2026-12-28 live trace: a Milan weather answer used about 9,000 tokens in five calls, Groq said
+// "try again in 17s", and the answer came from the weaker fallback model. Waiting that long for the
+// main model is better than a wrong research answer (the page has already said it is searching).
+test("a per-minute limit that frees up in 17 seconds is waited for, not answered by the fallback model", async () => {
+  const g = groq([]);
+  const tpm = g.c.providerError(429, "Rate limit reached for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000, Used 7900, Requested 2900. Please try again in 17s.", "Groq");
+  const h = groq([tpm, { ok: "big" }]);
+  const waits = [];
+  h.c.setTimeout = (f, ms) => { waits.push(ms); return setTimeout(f, 0); };
+  assert.deepEqual(await h.c.groqAnswer({ model: "big" }), { ok: "big" });
+  assert.deepEqual(h.models, ["big", "big"]);
+  assert.ok(waits.some(ms => ms >= 17000), "waited for Groq's per-minute tokens");
+});
+
+// 2026-12-28 live trace: Groq asked to wait 25 s, then 5 s more, and the key rotation then said
+// "cooling down" with a few seconds left. Each was answered by the fallback model, which gave a wrong
+// release date. Short waits are now repeated within one shared budget per answer.
+test("repeated short per-minute waits and a key cooling down are waited for within the answer's budget", async () => {
+  const g = groq([]);
+  const tpm = s => g.c.providerError(429, `Rate limit reached on tokens per minute (TPM). Please try again in ${s}s.`, "Groq");
+  const cooling = Object.assign(new Error("Provider is cooling down"), { status: 429, retryAfter: 4 });
+  const h = groq([tpm(25), tpm(5), cooling, { ok: "big" }]);
+  const waits = [];
+  h.c.setTimeout = (f, ms) => { waits.push(ms); return setTimeout(f, 0); };
+  assert.deepEqual(await h.c.groqAnswer({ model: "big" }, null, { ms: 45000 }), { ok: "big" });
+  assert.deepEqual(h.models, ["big", "big", "big", "big"]);
+  assert.equal(waits.length, 3);
+});
+
+test("once the answer's waiting budget is used up, the fallback model answers", async () => {
+  const g = groq([]);
+  const tpm = s => g.c.providerError(429, `Rate limit reached on tokens per minute (TPM). Please try again in ${s}s.`, "Groq");
+  const h = groq([tpm(20), tpm(20), { ok: "small" }]);
+  h.c.setTimeout = (f) => setTimeout(f, 0);
+  const budget = { ms: 30000 };
+  assert.deepEqual(await h.c.groqAnswer({ model: "big" }, null, budget), { ok: "small" });
+  assert.deepEqual(h.models, ["big", "big", "small"]);
+  assert.ok(budget.ms < 20000, "the wait was taken from the shared budget");
+});

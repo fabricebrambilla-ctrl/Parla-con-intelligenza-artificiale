@@ -1,0 +1,173 @@
+TAP version 13
+# Subtest: citation markers are removed before the reply is spoken
+ok 1 - citation markers are removed before the reply is spoken
+  ---
+  duration_ms: 1.495925
+  type: 'test'
+  ...
+# Subtest: the agent API text loses citation markers too
+ok 2 - the agent API text loses citation markers too
+  ---
+  duration_ms: 0.143639
+  type: 'test'
+  ...
+# limits: REDIS_URL is not set, so usage counters reset when the server restarts.
+# Subtest: a timetable keeps its stops in order and says which way it travels, worked out from the times
+ok 3 - a timetable keeps its stops in order and says which way it travels, worked out from the times
+  ---
+  duration_ms: 7.970729
+  type: 'test'
+  ...
+# Subtest: a PDF that arrives as one long line is cut into pieces and the asked-for table is found
+ok 4 - a PDF that arrives as one long line is cut into pieces and the asked-for table is found
+  ---
+  duration_ms: 1.079243
+  type: 'test'
+  ...
+# Subtest: times written 4:01a or 11:44P count as times
+ok 5 - times written 4:01a or 11:44P count as times
+  ---
+  duration_ms: 0.389243
+  type: 'test'
+  ...
+# Subtest: a timetable whose times run down columns is flagged as unreliable instead of being read as rows
+ok 6 - a timetable whose times run down columns is flagged as unreliable instead of being read as rows
+  ---
+  duration_ms: 2.261362
+  type: 'test'
+  ...
+# Subtest: the page's own dates are found, also inside long PDF text, and the newest year is known
+ok 7 - the page's own dates are found, also inside long PDF text, and the newest year is known
+  ---
+  duration_ms: 3.190362
+  type: 'test'
+  ...
+# Subtest: a long article is split into parts at paragraph ends
+ok 8 - a long article is split into parts at paragraph ends
+  ---
+  duration_ms: 0.899148
+  type: 'test'
+  ...
+# Subtest: a page is read with Tavily Extract's advanced setting and every read is counted first
+ok 9 - a page is read with Tavily Extract's advanced setting and every read is counted first
+  ---
+  duration_ms: 6.061273
+  type: 'test'
+  ...
+# Subtest: DAILY_TAVILY_EXTRACTS limits page reads, and reads are counted when no limit is set
+ok 10 - DAILY_TAVILY_EXTRACTS limits page reads, and reads are counted when no limit is set
+  ---
+  duration_ms: 77.389695
+  type: 'test'
+  ...
+# Subtest: read_page gives the relevant part, the page's dates and useful links, never the whole page
+ok 11 - read_page gives the relevant part, the page's dates and useful links, never the whole page
+  ---
+  duration_ms: 3.8392
+  type: 'test'
+  ...
+# Subtest: read_page warns about a lost table layout and an old page instead of passing them on as facts
+ok 12 - read_page warns about a lost table layout and an old page instead of passing them on as facts
+  ---
+  duration_ms: 2.188806
+  type: 'test'
+  ...
+# Subtest: a long article is read in numbered parts
+ok 13 - a long article is read in numbered parts
+  ---
+  duration_ms: 1.702586
+  type: 'test'
+  ...
+# Subtest: a timetable question must read a page after searching, and the search excerpts shrink once it is read
+ok 14 - a timetable question must read a page after searching, and the search excerpts shrink once it is read
+  ---
+  duration_ms: 23.212506
+  type: 'test'
+  ...
+# Subtest: a named service with no word for train still counts as a timetable question
+ok 15 - a named service with no word for train still counts as a timetable question
+  ---
+  duration_ms: 6.870934
+  type: 'test'
+  ...
+# Subtest: a timetable answer gets at most two searches, each followed by a read, and after two unusable pages the model must answer
+ok 16 - a timetable answer gets at most two searches, each followed by a read, and after two unusable pages the model must answer
+  ---
+  duration_ms: 5.249179
+  type: 'test'
+  ...
+# Subtest: the same page is not read twice in one answer
+ok 17 - the same page is not read twice in one answer
+  ---
+  duration_ms: 1.755656
+  type: 'test'
+  ...
+# Subtest: when the model refuses the required read and wants to search again, the turn goes on instead of failing
+ok 18 - when the model refuses the required read and wants to search again, the turn goes on instead of failing
+  ---
+  duration_ms: 3.382564
+  type: 'test'
+  ...
+# Subtest: "check the website" after a search gets one push to read the page instead
+ok 19 - "check the website" after a search gets one push to read the page instead
+  ---
+  duration_ms: 1.904171
+  type: 'test'
+  ...
+# Subtest: reading aloud: part 1 by default, one part per turn, and the position goes back to the browser
+ok 20 - reading aloud: part 1 by default, one part per turn, and the position goes back to the browser
+  ---
+  duration_ms: 1.989233
+  type: 'test'
+  ...
+# Subtest: "continue" goes on from the part the browser says was read last
+ok 21 - "continue" goes on from the part the browser says was read last
+  ---
+  duration_ms: 2.345153
+  type: 'test'
+  ...
+# Subtest: ordinary chat does not carry the research rules
+ok 22 - ordinary chat does not carry the research rules
+  ---
+  duration_ms: 0.856574
+  type: 'test'
+  ...
+# Subtest: the browser keeps the reading position and sends it with the next question
+ok 23 - the browser keeps the reading position and sends it with the next question
+  ---
+  duration_ms: 0.494037
+  type: 'test'
+  ...
+# Subtest: the privacy notice says that page addresses go to Tavily and that page text is kept for 20 minutes, in every language
+ok 24 - the privacy notice says that page addresses go to Tavily and that page text is kept for 20 minutes, in every language
+  ---
+  duration_ms: 1.372838
+  type: 'test'
+  ...
+# Subtest: a per-minute token limit that frees up within seconds is waited for, then the same model is asked again
+ok 25 - a per-minute token limit that frees up within seconds is waited for, then the same model is asked again
+  ---
+  duration_ms: 1254.04661
+  type: 'test'
+  ...
+# Subtest: a long wait or a daily limit is not waited for
+ok 26 - a long wait or a daily limit is not waited for
+  ---
+  duration_ms: 2.039424
+  type: 'test'
+  ...
+# Subtest: a per-minute limit that frees up in 17 seconds is waited for, not answered by the fallback model
+ok 27 - a per-minute limit that frees up in 17 seconds is waited for, not answered by the fallback model
+  ---
+  duration_ms: 1.74608
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1494.133771

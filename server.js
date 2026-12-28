@@ -254,7 +254,9 @@ function providerError(status, message, name) {
   return err;
 }
 
-const SHORT_WAIT_MS = 15000;
+// Up to 30 s: a research answer from the main model is worth the wait (the page already said it is
+// searching, and the browser waits 90 s). Longer waits and daily limits still use the fallback model.
+const SHORT_WAIT_MS = 30000;
 const pause = (ms, stop) => new Promise((resolve) => {
   const timer = setTimeout(resolve, ms);
   stop?.addEventListener?.("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
@@ -294,24 +296,30 @@ async function groqChat(body, timeoutMs = 30000, stop = null) {
 }
 
 // The main chat model, or the fallback model when Groq says the main one is over a rate limit.
-async function groqAnswer(body, stop) {
+// `budget` ({ ms }) is shared by all model calls of one answer, so waits cannot add up past the
+// browser's 90-second limit; a call on its own may wait up to SHORT_WAIT_MS.
+async function groqAnswer(body, stop, budget = { ms: SHORT_WAIT_MS }) {
+  let err;
   try {
     return await groqChat(body, 30000, stop);
-  } catch (first) {
-    let err = first;
-    // One research answer makes several calls within a minute. When Groq says the minute's tokens
-    // free up within a few seconds, wait and ask the same model again, instead of the weaker one.
-    if (err.status === 429 && err.retryInMs <= SHORT_WAIT_MS && !err.qaBudget && !qa.current() && !stop?.aborted) {
-      if (TRACE_RESEARCH) console.log(`trace: waiting ${err.retryInMs} ms for Groq's per-minute tokens`);
-      await pause(err.retryInMs + 250, stop);
-      if (stop?.aborted) throw err;
-      try { return await groqChat(body, 30000, stop); } catch (again) { err = again; }
-    }
-    if (TRACE_RESEARCH && err.status === 429) console.log(`trace: Groq 429 ${err.daily ? "daily" : err.retryInMs ? "retry in " + err.retryInMs + " ms" : "other"}: ${String(err.message).slice(0, 160)}`);
-    if (err.qaBudget || (qa.current() && err.status === 429) || err.status !== 429 || !FALLBACK_MODEL || body.model === FALLBACK_MODEL || stop?.aborted) throw err;
-    console.warn(`chat: ${body.model} is over a Groq rate limit, answering with ${FALLBACK_MODEL}`);
-    return await groqChat({ ...body, model: FALLBACK_MODEL }, 30000, stop);
+  } catch (first) { err = first; }
+  // One research answer makes several calls within a minute. When Groq says the minute's tokens free
+  // up soon (or every key is cooling down for a few seconds), wait and ask the same model again,
+  // as often as the budget allows, instead of the weaker one.
+  for (;;) {
+    const waitMs = err.status === 429 && !err.daily
+      ? (err.retryInMs || (Number.isFinite(err.retryAfter) ? err.retryAfter * 1000 : 0)) : 0;
+    if (!waitMs || waitMs > SHORT_WAIT_MS || waitMs + 250 > budget.ms || err.qaBudget || qa.current() || stop?.aborted) break;
+    if (TRACE_RESEARCH) console.log(`trace: waiting ${waitMs} ms for Groq's per-minute tokens`);
+    budget.ms -= waitMs + 250;
+    await pause(waitMs + 250, stop);
+    if (stop?.aborted) throw err;
+    try { return await groqChat(body, 30000, stop); } catch (again) { err = again; }
   }
+  if (TRACE_RESEARCH && err.status === 429) console.log(`trace: Groq 429 ${err.daily ? "daily" : err.retryInMs ? "retry in " + err.retryInMs + " ms" : "other"}: ${String(err.message).slice(0, 160)}`);
+  if (err.qaBudget || (qa.current() && err.status === 429) || err.status !== 429 || !FALLBACK_MODEL || body.model === FALLBACK_MODEL || stop?.aborted) throw err;
+  console.warn(`chat: ${body.model} is over a Groq rate limit, answering with ${FALLBACK_MODEL}`);
+  return await groqChat({ ...body, model: FALLBACK_MODEL }, 30000, stop);
 }
 
 // Whisper often "hears" these in silence or noise.
@@ -729,10 +737,16 @@ const READING_RULES =
     `retell that part closely and completely in plain spoken words, then ask "Shall I continue?" in the user's language, and go ` +
     `on with the next part when the user agrees. `;
 
+// Model source markers such as "【0†text】" or "【3†L10-L15】" (the dagger marks a citation).
+function withoutCitations(text) {
+  return String(text||"").replace(/\s*【[^】]*†[^】]*】/g,"");
+}
+
 // Speech synthesizers read symbols literally; keep only plain text.
 function forSpeech(text) {
   // Preserve literal contact details and links inside otherwise spoken prose.
-  const parts=String(text||"").replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1 $2")
+  // Other 【...】 notes (for example "【source: VR/AR Wiki】") keep their words without the symbols.
+  const parts=withoutCitations(text).replace(/\s*【([^】]*)】/g," ($1)").replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1 $2")
     .split(/(https?:\/\/[^\s<>]+|[\w.%+-]+@[\w.-]+\.[a-z]{2,})/ig);
   return parts.map((part,index)=>index%2?part:part.replace(/[*_#`>|~]+/g,"").replace(/^\s*[-•]\s+/gm,""))
     .join("").replace(/\s+/g," ").trim();
@@ -883,7 +897,9 @@ async function runChatTurn({ lang, context = "", messages: history, stop = null,
       `If they ask about something else, answer that instead.`;
   }
   const messages = [{ role: "system", content: system }, ...cleaned];
-  const clean = agent ? (t) => String(t || "").trim() : forSpeech;
+  const clean = agent ? (t) => withoutCitations(t).trim() : forSpeech;
+  // One waiting budget for the whole answer (the browser gives up after 90 s).
+  const waitBudget = { ms: 45000 };
   const ROUNDS = 6;
   let end = false;
   let farewell = "";
@@ -925,7 +941,7 @@ async function runChatTurn({ lang, context = "", messages: history, stop = null,
       data = await groqAnswer({ ...base, ...(forced ? { max_completion_tokens: 400 } : {}), tools: TOOLS, tool_choice: mustSearch
         ? { type: "function", function: { name: "web_search" } }
         : round === ROUNDS - 1 || qa.lastModelCall() || unusable >= 2 ? "none"
-        : mustRead ? { type: "function", function: { name: "read_page" } } : "auto" }, stop);
+        : mustRead ? { type: "function", function: { name: "read_page" } } : "auto" }, stop, waitBudget);
     } catch (err) {
       // A malformed tool call, or the model wanted a different tool than the one required
       // (after poor search results it may want to search again instead of reading a page).
@@ -933,12 +949,12 @@ async function runChatTurn({ lang, context = "", messages: history, stop = null,
       if (mustSearch) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };
       data = null;
       if (mustRead) {
-        try { data = await groqAnswer({ ...base, tools: TOOLS, tool_choice: "auto" }, stop); }
+        try { data = await groqAnswer({ ...base, tools: TOOLS, tool_choice: "auto" }, stop, waitBudget); }
         catch (again) { if (again.status !== 400) throw again; }
       }
       // Last try without tools; the model is told so, or it may still try to call one.
       if (!data) data = await groqAnswer({ ...base, messages: [...messages,
-        { role: "system", content: "No tools are available for this reply. Answer in words from what you already have, and say what you could not find." }] }, stop);
+        { role: "system", content: "No tools are available for this reply. Answer in words from what you already have, and say what you could not find." }] }, stop, waitBudget);
     }
     const msg = data?.choices?.[0]?.message || {};
     const calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];

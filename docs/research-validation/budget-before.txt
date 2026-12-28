@@ -1,0 +1,407 @@
+TAP version 13
+# Subtest: repeated short per-minute waits and a key cooling down are waited for within the answer's budget
+not ok 1 - repeated short per-minute waits and a key cooling down are waited for within the answer's budget
+  ---
+  duration_ms: 10.157616
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/research-read-pages.test.js:373:1'
+  failureType: 'testCodeFailure'
+  error: 'Provider is cooling down'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/research-read-pages.test.js:376:33)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: once the answer's waiting budget is used up, the fallback model answers
+not ok 2 - once the answer's waiting budget is used up, the fallback model answers
+  ---
+  duration_ms: 5.629211
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/research-read-pages.test.js:385:1'
+  failureType: 'testCodeFailure'
+  error: 'the wait was taken from the shared budget'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/research-read-pages.test.js:393:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: every model call in a turn passes the same waiting budget
+not ok 3 - every model call in a turn passes the same waiting budget
+  ---
+  duration_ms: 4.081372
+  type: 'test'
+  location: '/home/user/Parla-con-intelligenza-artificiale/test/research-wait-budget.test.js:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /const waitBudget = \{ ms: \d+ \}/. Input:
+    
+    'async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null }) {\n' +
+      '  const cleaned = cleanMessages(history).slice(-20);\n' +
+      '  const question = cleaned.filter(m => m.role === "user").at(-1)?.content || "";\n' +
+      '  const action = unsupportedAction(question);\n' +
+      '  if (action) return { text: I18N.t(lang, action), end: false };\n' +
+      '  const plan = liveResearchPlan(cleaned);\n' +
+      '  if (plan.vaguePlace) return { text: I18N.t(lang, "askWeatherPlace"), end: false };\n' +
+      '  let system = systemPrompt(lang, context, agent);\n' +
+      '  if(typeof references!=="undefined"){const ref=references.match(question);if(ref)system+="\\nReference: "+ref;}\n' +
+      '  if(state)system+="\\nUser settings (data): "+JSON.stringify(state).slice(0,1000);\n' +
+      '  if (!agent && device && /device|browser|install|phone|microphone|control/i.test(question)) system += "\\n" + appCapabilities.description(device);\n' +
+      '  const resume = validReading(reading);\n' +
+      '  let rulesSent = plan.required || plan.readAloud || !!resume;\n' +
+      '  if (rulesSent) system += "\\n" + READING_RULES;\n' +
+      '  if (resume) {\n' +
+      '    system += `\\n\\nReading aloud: you are reading the page ${resume.url} to the user in parts, and part ${resume.part} of ${resume.parts} ` +\n' +
+      '      `has been read` + (resume.part < resume.parts\n' +
+      '        ? `. If the user wants you to continue, call read_page with this url and part ${resume.part + 1}, and say that part. `\n' +
+      '        : `, which was the last part. If the user asks to continue, say the page is finished. `) +\n' +
+      '      `If they ask about something else, answer that instead.`;\n' +
+      '  }\n' +
+      '  const messages = [{ role: "system", content: system }, ...cleaned];\n' +
+      '  const clean = agent ? (t) => withoutCitations(t).trim() : forSpeech;\n' +
+      '  const ROUNDS = 6;\n' +
+      '  let end = false;\n' +
+      '  let farewell = "";\n' +
+      '  let box = "";           // long content for the text box on the page\n' +
+      '  let command = null;     // a page command to carry out after the reply\n' +
+      '  let explanation=null;\n' +
+      '  let claimNudged = false;\n' +
+      '  // The voice site shows the box on the page; an agent gets the content after the reply text.\n' +
+      '  const withBox = (reply) => {\n' +
+      '    const out = !box ? reply : agent ? { ...reply, text: (reply.text ? reply.text + "\\n\\n" : "") + box } : { ...reply, box };\n' +
+      '    if(explanation)out.explanation=explanation;\n' +
+      '    return command ? { ...out, command } : out;\n' +
+      '  };\n' +
+      '  let announced = false;\n' +
+      '  let researched = false;\n' +
+      '  let found = 0;          // search results with an address that could be read\n' +
+      '  let reads = 0;          // pages opened in this turn (at most 3)\n' +
+      '  let nudged = false;\n' +
+      '  const opened = new Set(); // pages already read in this turn\n' +
+      '  let readSinceSearch = false;\n' +
+      '  let partsRead = 0;      // parts of an article read aloud in this turn (one at a time)\n' +
+      '  let searches = 0;\n' +
+      '  let unusable = 0;       // pages that could not be read or used: after two, answer with what there is\n' +
+      '  let readingOut = resume;\n' +
+      '  for (let round = 0; round < ROUNDS; round++) {\n' +
+      '    if (stop?.aborted) throw stop.reason || new Error("stopped");\n' +
+      '    const base = { model: CHAT_MODEL, messages, temperature: 0.6, reasoning_effort: "low", max_completion_tokens: 1200 };\n' +
+      '    let data;\n' +
+      '    const mustSearch = plan.required && !researched;\n' +
+      '    // A timetable or price was found but no page opened yet: open one before answering.\n' +
+      '    // A timetable or price: every search is followed by reading a page, so the answer never comes\n' +
+      '    // from a search excerpt (excerpts can be from an old timetable and carry no date).\n' +
+      '    const mustRead = !mustSearch && plan.read && researched && found > 0 && !readSinceSearch && reads < 3 && round < ROUNDS - 1;\n' +
+      '    if (mustSearch && qa.lastModelCall()) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };\n' +
+      '    // Groq counts the requested max_completion_tokens against the 8,000 tokens a minute, not only what\n' +
+      '    // is used. A forced search or page read needs well under 100 tokens, so it asks for less.\n' +
+      '    const forced = mustSearch || mustRead;\n' +
+      '    try {\n' +
+      '      data = await groqAnswer({ ...base, ...(forced ? { max_completion_tokens: 400 } : {}), tools: TOOLS, tool_choice: mustSearch\n' +
+      '        ? { type: "function", function: { name: "web_search" } }\n' +
+      '        : round === ROUNDS - 1 || qa.lastModelCall() || unusable >= 2 ? "none"\n' +
+      '        : mustRead ? { type: "function", function: { name: "read_page" } } : "auto" }, stop);\n' +
+      '    } catch (err) {\n' +
+      '      // A malformed tool call, or the model wanted a different tool than the one required\n' +
+      '      // (after poor search results it may want to search again instead of reading a page).\n' +
+      '      if (err.status !== 400) throw err;\n' +
+      '      if (mustSearch) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };\n' +
+      '      data = null;\n' +
+      '      if (mustRead) {\n' +
+      '        try { data = await groqAnswer({ ...base, tools: TOOLS, tool_choice: "auto" }, stop); }\n' +
+      '        catch (again) { if (again.status !== 400) throw again; }\n' +
+      '      }\n' +
+      '      // Last try without tools; the model is told so, or it may still try to call one.\n' +
+      '      if (!data) data = await groqAnswer({ ...base, messages: [...messages,\n' +
+      '        { role: "system", content: "No tools are available for this reply. Answer in words from what you already have, and say what you could not find." }] }, stop);\n' +
+      '    }\n' +
+      '    const msg = data?.choices?.[0]?.message || {};\n' +
+      '    const calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];\n' +
+      '\n' +
+      '    if (!calls.length) {\n' +
+      '      if (mustSearch) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };\n' +
+      '      const text = clean(msg.content);\n' +
+      '      // "Check the website" is not an answer for someone who cannot look at it: one push to read the page.\n' +
+      '      if (!nudged && !end && researched && found > 0 && reads === 0 && round < ROUNDS - 2 && !qa.lastModelCall() && DEFLECTS.test(text)) {\n' +
+      '        nudged = true;\n' +
+      '        messages.push({ role: "assistant", content: msg.content || "" }, { role: "system", content: READ_NUDGE });\n' +
+      '        continue;\n' +
+      '      }\n' +
+      '      // Saying it made, saved or sent something it cannot: one push to say plainly what it can do instead.\n' +
+      '      if (!claimNudged && !end && round < ROUNDS - 2 && !qa.lastModelCall() && falseClaim(text, !!box)) {\n' +
+      '        claimNudged = true;\n' +
+      '        messages.push({ role: "assistant", content: msg.content || "" }, { role: "system", content: CLAIM_NUDGE });\n' +
+      '        continue;\n' +
+      '      }\n' +
+      '      if(falseClaim(text,!!box))return {text:"I could not do that.",end:false};\n' +
+      '      return withBox({ text: text || (end ? farewell : ""), end, reading: readingOut });\n' +
+      '    }\n' +
+      '\n' +
+      '    messages.push({ role: "assistant", content: msg.content || "", tool_calls: calls });\n' +
+      '    const afterTools = []; // system notes go after all tool results of this round\n' +
+      '    for (const call of calls) {\n' +
+      '      let args = {};\n' +
+      '      try { args = JSON.parse(call.function?.arguments || "{}"); } catch {}\n' +
+      '      let result;\n' +
+      '      if (call.function?.name === "end_conversation") {\n' +
+      '        end = true;\n' +
+      '        farewell = clean(args.farewell) || I18N.t(lang, "farewell");\n' +
+      '        result = { ok: true };\n' +
+      '      } else if (call.function?.name === "mark_explained"){\n' +
+      '        if(agent || !["search","privacy","settings","details","instructions"].includes(args.process))result={error:"Unavailable"};\n' +
+      '        else{explanation={process:args.process,repeat:args.repeat===true};result={ok:true};}\n' +
+      '      } else if (call.function?.name === "read_reference") {\n' +
+      '        result={text:references.read(args.topic,args.detailed===true)};\n' +
+      '      } else if (call.function?.name === "page_command") {\n' +
+      '        const wanted = appCapabilities.commands.includes(args.command) ? args.command : null;\n' +
+      '        if (agent) result = { error: "There is no page in this conversation." };\n' +
+      '        else if (!wanted) result = { error: "Unknown command." };\n' +
+      '        else { command = wanted; result = { ok: true, note: "The page does this right after your reply. Say only a short lead-in." }; }\n' +
+      '      } else if (call.function?.name === "put_in_text_box") {\n' +
+      '        const text = String(args.text || "").trim().slice(0, 20000);\n' +
+      '        if (text) { box = text; result = { ok: true, shown: "The text is now on the page under the heading Last answer, with a Copy button." }; }\n' +
+      '        else result = { error: "The text was empty." };\n' +
+      '      } else if (call.function?.name === "web_search") {\n' +
+      '        if (!announced) { onSearching(); announced = true; }\n' +
+      '        if (stop?.aborted) throw stop.reason || new Error("stopped");\n' +
+      '        let query = String(plan.query || args.query || "").trim().slice(0, 250);\n' +
+      '        if (!query) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };\n' +
+      "        // Each search and page makes every later model call bigger; Groq's free tier allows\n" +
+      '        // 8,000 tokens a minute, so a timetable or price gets at most two searches per answer.\n' +
+      '        if (plan.read && searches >= 2) {\n' +
+      '          messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: "No more searches for this answer. Answer from the pages you have read, and say plainly what you could not find." }) });\n' +
+      '          continue;\n' +
+      '        }\n' +
+      '        searches++;\n' +
+      '        if (plan.required) query += " (as of " + plan.today + ")";\n' +
+      '        result = await webSearch(query, plan.required ? { timeRange: plan.timeRange, requireResults: true, deep: plan.deep } : {});\n' +
+      '        if (stop?.aborted) throw stop.reason || new Error("stopped");\n' +
+      '        if (plan.required && (!result || result.error || !Array.isArray(result.results) || !result.results.length)) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };\n' +
+      '        researched = true;\n' +
+      '        readSinceSearch = false;\n' +
+      '        if (!rulesSent) { rulesSent = true; afterTools.push({ role: "system", content: READING_RULES }); }\n' +
+      '        if (TRACE_RESEARCH) console.log("trace: web search results "+(result?.results||[]).length);\n' +
+      '        if (Array.isArray(result?.results)) found += result.results.filter(x => x && x.url).length;\n' +
+      '      } else if (call.function?.name === "read_page") {\n' +
+      '        if (!announced) { onSearching(); announced = true; }\n' +
+      '        if (stop?.aborted) throw stop.reason || new Error("sto'... 2850 more characters
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    async function runChatTurn({ lang, context = "", messages: history, stop = null, onSearching = () => {}, agent = false, reading = null, device = null, state = null, evidence = null }) {
+      const cleaned = cleanMessages(history).slice(-20);
+      const question = cleaned.filter(m => m.role === "user").at(-1)?.content || "";
+      const action = unsupportedAction(question);
+      if (action) return { text: I18N.t(lang, action), end: false };
+      const plan = liveResearchPlan(cleaned);
+      if (plan.vaguePlace) return { text: I18N.t(lang, "askWeatherPlace"), end: false };
+      let system = systemPrompt(lang, context, agent);
+      if(typeof references!=="undefined"){const ref=references.match(question);if(ref)system+="\nReference: "+ref;}
+      if(state)system+="\nUser settings (data): "+JSON.stringify(state).slice(0,1000);
+      if (!agent && device && /device|browser|install|phone|microphone|control/i.test(question)) system += "\n" + appCapabilities.description(device);
+      const resume = validReading(reading);
+      let rulesSent = plan.required || plan.readAloud || !!resume;
+      if (rulesSent) system += "\n" + READING_RULES;
+      if (resume) {
+        system += `\n\nReading aloud: you are reading the page ${resume.url} to the user in parts, and part ${resume.part} of ${resume.parts} ` +
+          `has been read` + (resume.part < resume.parts
+            ? `. If the user wants you to continue, call read_page with this url and part ${resume.part + 1}, and say that part. `
+            : `, which was the last part. If the user asks to continue, say the page is finished. `) +
+          `If they ask about something else, answer that instead.`;
+      }
+      const messages = [{ role: "system", content: system }, ...cleaned];
+      const clean = agent ? (t) => withoutCitations(t).trim() : forSpeech;
+      const ROUNDS = 6;
+      let end = false;
+      let farewell = "";
+      let box = "";           // long content for the text box on the page
+      let command = null;     // a page command to carry out after the reply
+      let explanation=null;
+      let claimNudged = false;
+      // The voice site shows the box on the page; an agent gets the content after the reply text.
+      const withBox = (reply) => {
+        const out = !box ? reply : agent ? { ...reply, text: (reply.text ? reply.text + "\n\n" : "") + box } : { ...reply, box };
+        if(explanation)out.explanation=explanation;
+        return command ? { ...out, command } : out;
+      };
+      let announced = false;
+      let researched = false;
+      let found = 0;          // search results with an address that could be read
+      let reads = 0;          // pages opened in this turn (at most 3)
+      let nudged = false;
+      const opened = new Set(); // pages already read in this turn
+      let readSinceSearch = false;
+      let partsRead = 0;      // parts of an article read aloud in this turn (one at a time)
+      let searches = 0;
+      let unusable = 0;       // pages that could not be read or used: after two, answer with what there is
+      let readingOut = resume;
+      for (let round = 0; round < ROUNDS; round++) {
+        if (stop?.aborted) throw stop.reason || new Error("stopped");
+        const base = { model: CHAT_MODEL, messages, temperature: 0.6, reasoning_effort: "low", max_completion_tokens: 1200 };
+        let data;
+        const mustSearch = plan.required && !researched;
+        // A timetable or price was found but no page opened yet: open one before answering.
+        // A timetable or price: every search is followed by reading a page, so the answer never comes
+        // from a search excerpt (excerpts can be from an old timetable and carry no date).
+        const mustRead = !mustSearch && plan.read && researched && found > 0 && !readSinceSearch && reads < 3 && round < ROUNDS - 1;
+        if (mustSearch && qa.lastModelCall()) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };
+        // Groq counts the requested max_completion_tokens against the 8,000 tokens a minute, not only what
+        // is used. A forced search or page read needs well under 100 tokens, so it asks for less.
+        const forced = mustSearch || mustRead;
+        try {
+          data = await groqAnswer({ ...base, ...(forced ? { max_completion_tokens: 400 } : {}), tools: TOOLS, tool_choice: mustSearch
+            ? { type: "function", function: { name: "web_search" } }
+            : round === ROUNDS - 1 || qa.lastModelCall() || unusable >= 2 ? "none"
+            : mustRead ? { type: "function", function: { name: "read_page" } } : "auto" }, stop);
+        } catch (err) {
+          // A malformed tool call, or the model wanted a different tool than the one required
+          // (after poor search results it may want to search again instead of reading a page).
+          if (err.status !== 400) throw err;
+          if (mustSearch) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };
+          data = null;
+          if (mustRead) {
+            try { data = await groqAnswer({ ...base, tools: TOOLS, tool_choice: "auto" }, stop); }
+            catch (again) { if (again.status !== 400) throw again; }
+          }
+          // Last try without tools; the model is told so, or it may still try to call one.
+          if (!data) data = await groqAnswer({ ...base, messages: [...messages,
+            { role: "system", content: "No tools are available for this reply. Answer in words from what you already have, and say what you could not find." }] }, stop);
+        }
+        const msg = data?.choices?.[0]?.message || {};
+        const calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
+    
+        if (!calls.length) {
+          if (mustSearch) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };
+          const text = clean(msg.content);
+          // "Check the website" is not an answer for someone who cannot look at it: one push to read the page.
+          if (!nudged && !end && researched && found > 0 && reads === 0 && round < ROUNDS - 2 && !qa.lastModelCall() && DEFLECTS.test(text)) {
+            nudged = true;
+            messages.push({ role: "assistant", content: msg.content || "" }, { role: "system", content: READ_NUDGE });
+            continue;
+          }
+          // Saying it made, saved or sent something it cannot: one push to say plainly what it can do instead.
+          if (!claimNudged && !end && round < ROUNDS - 2 && !qa.lastModelCall() && falseClaim(text, !!box)) {
+            claimNudged = true;
+            messages.push({ role: "assistant", content: msg.content || "" }, { role: "system", content: CLAIM_NUDGE });
+            continue;
+          }
+          if(falseClaim(text,!!box))return {text:"I could not do that.",end:false};
+          return withBox({ text: text || (end ? farewell : ""), end, reading: readingOut });
+        }
+    
+        messages.push({ role: "assistant", content: msg.content || "", tool_calls: calls });
+        const afterTools = []; // system notes go after all tool results of this round
+        for (const call of calls) {
+          let args = {};
+          try { args = JSON.parse(call.function?.arguments || "{}"); } catch {}
+          let result;
+          if (call.function?.name === "end_conversation") {
+            end = true;
+            farewell = clean(args.farewell) || I18N.t(lang, "farewell");
+            result = { ok: true };
+          } else if (call.function?.name === "mark_explained"){
+            if(agent || !["search","privacy","settings","details","instructions"].includes(args.process))result={error:"Unavailable"};
+            else{explanation={process:args.process,repeat:args.repeat===true};result={ok:true};}
+          } else if (call.function?.name === "read_reference") {
+            result={text:references.read(args.topic,args.detailed===true)};
+          } else if (call.function?.name === "page_command") {
+            const wanted = appCapabilities.commands.includes(args.command) ? args.command : null;
+            if (agent) result = { error: "There is no page in this conversation." };
+            else if (!wanted) result = { error: "Unknown command." };
+            else { command = wanted; result = { ok: true, note: "The page does this right after your reply. Say only a short lead-in." }; }
+          } else if (call.function?.name === "put_in_text_box") {
+            const text = String(args.text || "").trim().slice(0, 20000);
+            if (text) { box = text; result = { ok: true, shown: "The text is now on the page under the heading Last answer, with a Copy button." }; }
+            else result = { error: "The text was empty." };
+          } else if (call.function?.name === "web_search") {
+            if (!announced) { onSearching(); announced = true; }
+            if (stop?.aborted) throw stop.reason || new Error("stopped");
+            let query = String(plan.query || args.query || "").trim().slice(0, 250);
+            if (!query) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };
+            // Each search and page makes every later model call bigger; Groq's free tier allows
+            // 8,000 tokens a minute, so a timetable or price gets at most two searches per answer.
+            if (plan.read && searches >= 2) {
+              messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: "No more searches for this answer. Answer from the pages you have read, and say plainly what you could not find." }) });
+              continue;
+            }
+            searches++;
+            if (plan.required) query += " (as of " + plan.today + ")";
+            result = await webSearch(query, plan.required ? { timeRange: plan.timeRange, requireResults: true, deep: plan.deep } : {});
+            if (stop?.aborted) throw stop.reason || new Error("stopped");
+            if (plan.required && (!result || result.error || !Array.isArray(result.results) || !result.results.length)) return { text: I18N.t(lang, "liveInfoUnavailable"), end: false };
+            researched = true;
+            readSinceSearch = false;
+            if (!rulesSent) { rulesSent = true; afterTools.push({ role: "system", content: READING_RULES }); }
+            if (TRACE_RESEARCH) console.log("trace: web search results "+(result?.results||[]).length);
+            if (Array.isArray(result?.results)) found += result.results.filter(x => x && x.url).length;
+          } else if (call.function?.name === "read_page") {
+            if (!announced) { onSearching(); announced = true; }
+            if (stop?.aborted) throw stop.reason || new Error("stopped");
+            // Numbered parts are for reading an article aloud, never for finding a time or a price.
+            // "Read it to me" starts at part 1 even when the model leaves the part out.
+            const part = plan.read || !(plan.readAloud || resume) ? 0 : Number(args.part) || (plan.readAloud ? 1 : 0);
+            const key = pageUrl(args.url) + "#" + part;
+            if (part > 0 && partsRead > 0) {
+              result = { error: "Say the part you have just read now, then ask \"Shall I continue?\". Read the next part only after the user agrees." };
+            } else if (opened.has(key)) {
+              result = { error: "You have already read this page for this answer; its text is above. Answer from it, or read a different page." };
+            } else if (reads >= 3) {
+              result = { error: "No more pages can be opened for this answer. Answer from what you have read, and say what you could not find." };
+            } else {
+              reads++;
+              if (part > 0) partsRead++;
+              readSinceSearch = true;
+              opened.add(key);
+              result = await readPage(args.url, { question: question + " " + String(args.focus || ""), part });
+              if (TRACE_RESEARCH) console.log(`trace: read_page -> ${result.error ? "failed" : result.text.length + " characters" + (result.part ? `, part ${result.part}/${result.parts}` : "")}`);
+              if (stop?.aborted) throw stop.reason || new Error("stopped");
+              if (result.part) readingOut = { url: result.url, part: result.part, parts: result.parts };
+              if (result.error || result.warning) unusable++;
+              // The page text now carries the answer: shrink the earlier search excerpts to titles and
+              // addresses, so each further model call stays small (Groq counts tokens per minute).
+              if (!result.error) for (const m of messages) {
+                if (m.role !== "tool" || !m.searchResults) continue;
+                m.content = JSON.stringify({ results: m.searchResults.map(x => ({ title: x.title, website: x.website, url: x.url })) });
+                delete m.searchResults;
+              }
+            }
+          } else {
+            result = { error: "Unknown tool." };
+          }
+          if(evidence && !result.error && ["web_search","read_page","read_reference"].includes(call.function?.name))evidence.push(JSON.stringify(result));
+          const toolMessage = { role: "tool", tool_call_id: call.id, content: JSON.stringify(result) };
+          if (call.function?.name === "web_search" && Array.isArray(result?.results)) {
+            Object.defineProperty(toolMessage, "searchResults", { value: result.results, enumerable: false, configurable: true, writable: true });
+          }
+          messages.push(toolMessage);
+        }
+        messages.push(...afterTools);
+        if (end) return withBox({ text: clean(msg.content) || farewell, end: true });
+      }
+      return withBox({ text: "", end, reading: readingOut });
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/user/Parla-con-intelligenza-artificiale/test/research-wait-budget.test.js:7:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98.233724
