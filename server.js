@@ -1186,7 +1186,7 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
     const lang = pickLang(req.body?.lang);
     // Only the private user is told which AI answered and why Claude did not.
     const isPrivate = privateAccess.allowed(req);
-    let answeredBy = claude.enabled() ? "free AI" : "free AI, because ANTHROPIC_API_KEY is missing";
+    let answeredBy = claude.enabled() ? "free AI" : "free AI, because CLAUDE_API_PAID_KEY is missing";
     const { text, end, reading, box, command, explanation, memory } = await runChat({
       lang,
       premium: claude.enabled() && !qa.current() && isPrivate,
@@ -1268,7 +1268,7 @@ async function selfCheck() {
     ? "is set: natural AI voice in all supported languages" + (fishVoice("en") || process.env.FISH_VOICE_IT ? "" : " (no FISH_VOICE chosen, using Fish Audio's default)")
     : (TTS_ENABLED ? "is missing: natural AI voice in English only (Groq Orpheus), device voice for the other languages" : "is missing: device voice for all languages")));
   console.log("check: private page " + (!privateAccess.enabled ? "is off" : claude.enabled()
-    ? `is on, answered by ${claude.MODEL} (${claude.EFFORT} effort)` : "is on, but ANTHROPIC_API_KEY is missing: the free AI answers there"));
+    ? `is on, answered by ${claude.MODEL} (${claude.EFFORT} effort)` : "is on, but CLAUDE_API_PAID_KEY is missing: the free AI answers there"));
   if (!process.env.OWNER_NAME || !process.env.OWNER_EMAIL) {
     console.log("check: using the confirmed Fabrice Brambilla privacy contact where an owner override is unset.");
   }

@@ -1,7 +1,7 @@
 "use strict";
 // Answers from Claude (Anthropic) for the one private user (see private-access.js).
 // Claude searches and reads the web itself, with Anthropic's own tools: no Tavily.
-// The key stays on the server (ANTHROPIC_API_KEY); public visitors never reach this file.
+// The key stays on the server (CLAUDE_API_PAID_KEY, the name used on Render, or ANTHROPIC_API_KEY); public visitors never reach this file.
 const Anthropic = require("@anthropic-ai/sdk");
 
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-6";
@@ -11,7 +11,7 @@ const MAX_ROUNDS = 6;
 
 let client;
 // Spaces or quotes pasted into Render around the key are ignored.
-const key = () => String(process.env.ANTHROPIC_API_KEY || "").trim().replace(/^["']+|["']+$/g, "").trim();
+const key = () => String(process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_API_PAID_KEY || "").trim().replace(/^["']+|["']+$/g, "").trim();
 const enabled = () => !!key();
 // ANTHROPIC_BASE_URL (read by the SDK) can point tests at a stand-in service.
 const api = () => (client ||= new Anthropic({ apiKey: key(), maxRetries: 1, timeout: TIMEOUT_MS }));

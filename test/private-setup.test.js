@@ -40,3 +40,11 @@ test("nothing counts visitors", async () => {
     assert.equal((await fetch(base + "/api/device-count", { method: "POST" })).status, 404);
   });
 });
+
+test("the Claude key is found under the name used on Render", () => {
+  const { execFileSync } = require("node:child_process");
+  const on = (env) => execFileSync(process.execPath, ["-p", 'require("./claude.js").enabled()'], { cwd: path.join(__dirname, ".."), env: { PATH: process.env.PATH, ...env } }).toString().trim();
+  assert.equal(on({ CLAUDE_API_PAID_KEY: "fixture" }), "true");
+  assert.equal(on({ ANTHROPIC_API_KEY: "fixture" }), "true");
+  assert.equal(on({}), "false");
+});
