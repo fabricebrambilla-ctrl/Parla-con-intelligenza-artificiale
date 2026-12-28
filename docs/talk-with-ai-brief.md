@@ -422,6 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (hearing Italian better, private page): recognition is fixed to Italian on `whisper-large-v3`, then `whisper-large-v3-turbo`. A Groq key seen that day allowed only 100 recognitions a day per model. Stop-word checks use the turbo model only. A key press no longer cuts a hole in a sentence being recorded; Claude is told to work out misheard words. For everyone, sound is filtered properly before it is reduced to 16 kHz.
 - 2026-12-28 (Space only, private page): Space or the main button starts and, pressed again, ends the conversation. No pause and no Ctrl there. Stop words (`isStop` in public/app-capabilities.js: "stoppati", "basta", "smettila di parlare"...) silence the answer at once and the page keeps listening; they are also heard while an answer is being prepared. Its instructions come from own-pages.js. The public site is unchanged.
 - 2026-12-28 (Italian only): for the logged-in private user everything is Italian: page, speech recognition, answers and voice. The language and microphone buttons and voice commands are off there. The public site keeps them. Voice: the best Italian voice on the device (Edge's "Natural" voices sound best), or Fish Audio in Italian when `FISH_API_KEY` is set on Render (not set on 2026-12-28).
 - 2026-12-28 (no microphone instructions): nothing spoken or written tells users about changing the microphone, and the AI must not bring it up. The button and the voice command still work for whoever needs them.
@@ -584,6 +585,8 @@ Deviations from this brief (decided with the owner, see §13):
 - Not yet tested with real JAWS/NVDA/VoiceOver or on real laptop speakers (§10 still to do).
 
 ### Change log (add an entry after every push to `main`)
+
+2026-12-28 (hearing Italian better): public/app.js, server.js, tests.
 
 2026-12-28 (Space only, stop words): public/app.js, public/app-capabilities.js, server.js, own-pages.js, tests.
 

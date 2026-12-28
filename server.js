@@ -398,7 +398,8 @@ app.post(
         }, { primaryOnly: !!qa.current(), signal });
       };
       let heard = null;
-      if (!qa.current() && privateAccess.allowed(req)) {
+      // "quick": only a check for a stop word; it must not use up the better model's daily allowance.
+      if (own && req.query.quick !== "1") {
         try { heard = await listen(PRIVATE_STT_MODEL); } catch (err) { logFailure("transcribe (private)", err); }
       }
       if (!heard?.response.ok) heard = await listen(STT_MODEL);
@@ -936,6 +937,7 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
   system += profileMemory.prompt(notes, inAccount) + `If asked which AI you are: Claude, made by Anthropic (model ${claude.MODEL}).\n` +
     "On this page always reply in Italian, whatever language the user speaks; give single words or sentences in another language only when asked to translate. " +
     "The language and the microphone cannot be changed here: never offer it. " +
+    "The user speaks and speech recognition writes it down, sometimes with wrong words that sound alike. Work out what was most likely said, from the sound and the conversation, and answer that without mentioning the mistake. Only if it makes no sense, ask in one short sentence what they meant. " +
     "Speech recognition can mishear a request to stop talking (such as \"smettila\" or \"stoppati\"): if the message is probably that, reply only \"Va bene.\"\n";
   const own = TOOLS.map((t) => t.function).filter((f) => !["web_search", "read_page"].includes(f.name));
   const runTool = async (name, args) => {

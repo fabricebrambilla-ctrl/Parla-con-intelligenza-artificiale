@@ -669,17 +669,19 @@
       return;
     }
     r.silence = loud ? 0 : r.silence + 1;
-    if (r.silence < 25 && r.frames.length < 200) return; // half a second of silence, or four seconds
+    if (r.silence < 25) return; // half a second of silence
     stopRec = null;
+    if (r.frames.length > 200) return; // over four seconds is no stop word; each check uses up the daily recognitions
     var mine = session;
-    api("/api/transcribe?lang=it", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: encodeWav(r.frames, ctx.sampleRate) })
+    api("/api/transcribe?lang=it&quick=1", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: encodeWav(r.frames, ctx.sampleRate) })
       .then(function (heard) { if (active && mine === session && state !== "listening" && C.isStop(heard.text, true)) stopNow(); }, function () {});
   }
 
   function onFrame(frame) {
     if (OWN && active && !paused && continuous && !choosing) hearStop(frame);
     if (paused || (state !== "listening" && state !== "speaking") || !rec) return;
-    if (performance.now() < muteUntil) return;
+    // On the private page a key press never cuts a hole in a sentence already begun: lost pieces became wrong words.
+    if (performance.now() < muteUntil && !(OWN && rec.speechStarted && state === "listening")) return;
     var sum = 0;
     for (var i = 0; i < frame.length; i++) sum += frame[i] * frame[i];
     var rms = Math.sqrt(sum / frame.length);
@@ -715,6 +717,19 @@
     if (rec.silence >= (rec.auto ? 60 : 75) || rec.frames.length >= MAX_FRAMES) finishRecording();
   }
 
+  function lowPass(x, cut) {
+    var half = 24, h = [], sum = 0, y = new Float32Array(x.length);
+    for (var i = -half; i <= half; i++) {
+      var w = (i ? Math.sin(2 * Math.PI * cut * i) / (Math.PI * i) : 2 * cut) * (0.54 + 0.46 * Math.cos(Math.PI * i / half));
+      h.push(w); sum += w;
+    }
+    for (var n = 0; n < x.length; n++) {
+      var s = 0;
+      for (var j = Math.max(0, half - n), end = Math.min(h.length, x.length - n + half); j < end; j++) s += h[j] * x[n + j - half];
+      y[n] = s / sum;
+    }
+    return y;
+  }
   function encodeWav(frames, rate) {
     var total = 0;
     frames.forEach(function (f) { total += f.length; });
@@ -729,7 +744,15 @@
     str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
     v.setUint32(24, outRate, true); v.setUint32(28, outRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
     str(36, "data"); v.setUint32(40, n * 2, true);
+    // Remove the sounds above what 16,000 samples a second can hold; left in, they blur s, f, z and t.
+    if (ratio > 1.01) input = lowPass(input, 0.46 / ratio);
     for (var i = 0; i < n; i++) {
+      if (ratio > 1.01) { // read between the two nearest samples
+        var at = i * ratio, k = Math.floor(at), next = k + 1 < input.length ? input[k + 1] : input[k];
+        var val = Math.max(-1, Math.min(1, input[k] + (next - input[k]) * (at - k)));
+        v.setInt16(44 + i * 2, val < 0 ? val * 0x8000 : val * 0x7fff, true);
+        continue;
+      }
       // average the samples that fall into this output sample
       var a = Math.floor(i * ratio), b = Math.min(input.length, Math.floor((i + 1) * ratio)), s = 0;
       for (var j = a; j < b; j++) s += input[j];

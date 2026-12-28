@@ -72,3 +72,16 @@ test('nothing written for the private page mentions Ctrl, pausing or the languag
  assert.doesNotMatch(d,/Ctrl tap|tap Ctrl|saying pause|change language|change microphones/);assert.match(d,/Space/);
  assert.match(C.description({os:'Windows'}),/A lone Ctrl tap/);
 });
+test('sound is reduced to 16 kHz without folding high noise into the voice',async()=>{
+ const c=vm.createContext({Blob});vm.runInContext(app.slice(app.indexOf('  function lowPass('),app.indexOf('  // ----------',app.indexOf('  function encodeWav('))),c);
+ for(const rate of [48000,44100]){
+  const level=async hz=>{const f=Float32Array.from({length:rate},(_,i)=>.5*Math.sin(2*Math.PI*hz*i/rate));const t0=Date.now();
+   const b=Buffer.from(await c.encodeWav([f],rate).arrayBuffer());assert.equal(b.length,44+32000);let s=0;for(let i=2044;i<30044;i+=2)s+=(b.readInt16LE(i)/32768)**2;return Math.sqrt(s/14000)/.3535;};
+  assert.ok(await level(1000)>.97);assert.ok(await level(5000)>.8);assert.ok(await level(11000)<.03);
+ }
+});
+test('a key press does not cut a hole in a sentence already begun',()=>{
+ const {c}=harness('','listening');c.rec={auto:false,frames:[],elapsed:0,voiced:0,silence:0,speechFrames:0,speechStarted:false};
+ for(let i=0;i<12;i++)c.onFrame(loud);const n=c.rec.frames.length;c.muteUntil=11000;c.onFrame(loud);assert.equal(c.rec.frames.length,n+1);
+ c.OWN=false;c.onFrame(loud);assert.equal(c.rec.frames.length,n+1);
+});
