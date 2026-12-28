@@ -1547,6 +1547,5 @@
   renderTexts();
   // Wake a sleeping free server early so the first answer is not slow.
   fetch("/health").catch(function () {});
-  fetch("/api/device-count", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({os:device.os,browser:device.browser,major:device.major}) }).catch(function () {});
 })();
 

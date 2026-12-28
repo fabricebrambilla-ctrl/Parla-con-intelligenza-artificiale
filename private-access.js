@@ -26,9 +26,11 @@ const TEXT = {
 };
 const text = (lang) => TEXT[lang] || TEXT.en;
 
-const secretPath = String(process.env.PRIVATE_PATH || "").trim().replace(/^\/+|\/+$/g, "");
+// A whole web address or quotes pasted into Render by mistake are accepted too.
+const secretPath = String(process.env.PRIVATE_PATH || "").trim().replace(/^["']+|["']+$/g, "").replace(/\/+$/, "").split("/").pop();
 const password = String(process.env.PRIVATE_PASSWORD || "").trim();
-const enabled = /^[\w-]{24,200}$/.test(secretPath) && password.length >= 12;
+const pathOk = /^[\w-]{24,200}$/.test(secretPath);
+const enabled = pathOk && password.length >= 12;
 if (!enabled && (secretPath || password)) {
   console.warn("private page: off. PRIVATE_PATH needs 24+ letters, digits, - or _; PRIVATE_PASSWORD needs 12+ characters.");
 }
@@ -52,9 +54,14 @@ function remember(res) {
 
 // `page(req, res)` shows the ordinary voice page; `lang(req)` and `htmlLang(lang)` give the language.
 function install(app, { page, lang, htmlLang }) {
-  if (!enabled) return;
   const url = "/" + secretPath;
-  let minute = 0, failures = 0; // no address is kept, as for /stats
+  // Right address, password missing or too short: say so instead of a puzzling "Not found".
+  if (pathOk && !enabled) {
+    app.get(url, (req, res) => res.status(503).set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" }).type("text")
+      .send(`The private page is not ready: PRIVATE_PASSWORD on Render is ${password ? "too short (it needs at least 12 characters)" : "missing"}.`));
+  }
+  if (!enabled) return;
+  let minute = 0, failures = 0; // no visitor address is kept
 
   function form(req, res, status, error) {
     const l = lang(req), t = text(l);

@@ -48,7 +48,7 @@ For another deployment, add `--base-url https://your-deployment.onrender.com`. F
 
 ## Identity and context
 
-- A random UUID identifies each simulated user. The same UUID goes into `X-Anon-Id` on every request and `{ "id": "…" }` on `/api/stats/visit`.
+- A random UUID identifies each simulated user. The same UUID goes into `X-Anon-Id` on every request.
 - If multiple visits are requested for a user, they share the UUID. Every conversation has its own local `conversation_id`, and `messages` starts empty.
 - On turn two, the chat request contains the first user message, first assistant answer, and second user message. The same pattern continues for 3–10 turns.
 - `context` is an empty string for every new conversation. Summaries are saved in the local results, but are not fed into a separate conversation.
@@ -59,7 +59,7 @@ This uses the website's **voice workflow**, not `/api/agent/chats`. The agent AP
 
 ## Requests made
 
-For each user: `GET /`, `GET /health`, `POST /api/stats/visit`.
+For each user: `GET /`, `GET /health`.
 
 For each conversation: `GET /api/limit`, followed by 3–10 pairs of `POST /api/transcribe?lang=en` and `POST /api/chat`. The chat payload is `{ "lang": "en", "context": "", "messages": [...] }`.
 

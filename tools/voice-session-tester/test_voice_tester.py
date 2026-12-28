@@ -82,8 +82,6 @@ class MockAPI:
                     data = {"summary": "A local fixture summary.", "topic": "Fixture"}
                 elif self.path == "/api/speak":
                     data, ctype = b"fixture audio bytes", "audio/mpeg"
-                elif self.path == "/api/stats/visit":
-                    status, data = 204, b""
                 elif self.path in ("/", "/health"):
                     data, ctype = b"ok", "text/plain"
                 elif self.path == "/app.js":
@@ -154,8 +152,6 @@ class TesterTests(unittest.TestCase):
         self.assertTrue(all(c["payload"]["context"] == "" for c in chats))
         self.assertTrue(all(c["synthetic"] == "true" for c in server.calls))
         self.assertEqual(len({c["test_id"] for c in server.calls}), len(server.calls))
-        visits = [c for c in server.calls if c["path"] == "/api/stats/visit"]
-        self.assertEqual([v["payload"]["id"] for v in visits], ["user-0", "user-1"])
         self.assertEqual(len([c for c in server.calls if c["path"] == "/api/summary"]), 6)
         self.assertEqual(len([c for c in server.calls if c["path"] == "/api/speak"]), 24)
         self.assertTrue(all(r["time_to_first_token_ms"] is None for r in self.journal.rows))

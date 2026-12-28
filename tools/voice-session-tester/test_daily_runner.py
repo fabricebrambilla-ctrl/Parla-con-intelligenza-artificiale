@@ -83,8 +83,6 @@ class LocalAPI:
                                 output_tokens=50, usage_measured=True, status=200) for _ in range(model_calls)]
                             data = {"type":"reply","text":"A useful fixture response that keeps context.", "lang":"en","end":False}
                     ctype = "application/x-ndjson"
-                elif self.path == "/api/stats/visit":
-                    data = {"ok":True}
                 else:
                     data = {"ok":True}
                 if envelope and outer.mode != "missing-telemetry":

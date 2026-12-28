@@ -35,8 +35,6 @@ const LIMITS = {
   // Agent API messages (AGENT_DAILY_MESSAGES=0 turns the agent API off).
   agentPerDay: num("AGENT_DAILY_MESSAGES"),
   agentPerIpPerDay: num("AGENT_DAILY_MESSAGES_PER_IP"),
-  // New devices counted in the statistics per internet address per day.
-  statsIdsPerIp: num("STATS_DEVICES_PER_IP"),
 };
 const USAGE_LIMITS_ON = [LIMITS.userSeconds, LIMITS.ipSeconds, LIMITS.globalSeconds, LIMITS.userRequests,
   LIMITS.ipRequests, LIMITS.globalRequests, LIMITS.burstPerMinute].some(on);
@@ -74,7 +72,7 @@ class RedisStore {
 }
 
 const store = process.env.REDIS_URL ? new RedisStore(process.env.REDIS_URL) : new MemoryStore();
-if (!process.env.REDIS_URL && (USAGE_LIMITS_ON || on(LIMITS.agentPerDay) || on(LIMITS.statsIdsPerIp) || on(LIMITS.tavilyPerDay) || on(LIMITS.tavilyExtractPerDay))) {
+if (!process.env.REDIS_URL && (USAGE_LIMITS_ON || on(LIMITS.agentPerDay) || on(LIMITS.tavilyPerDay) || on(LIMITS.tavilyExtractPerDay))) {
   console.warn("limits: REDIS_URL is not set, so usage counters reset when the server restarts.");
 }
 
@@ -219,19 +217,7 @@ function agentLimit() {
   };
 }
 
-// True if this device ID may be counted in the statistics today: IDs already seen today
-// from this address always are; new ones only up to STATS_DEVICES_PER_IP per address per day.
-async function statsIdAllowed(req, id) {
-  if (!on(LIMITS.statsIdsPerIp)) return true;
-  const d = day(), ip = pseudonym(clientIp(req));
-  if ((await store.incr(`sid:${d}:${ip}:${pseudonym(id)}`, 1, DAY)) > 1) return true;
-  const n = await store.incr(`sidn:${d}:${ip}`, 1, DAY);
-  if (n <= LIMITS.statsIdsPerIp) return true;
-  await store.incr(`sid:${d}:${ip}:${pseudonym(id)}`, -1, DAY);
-  return false;
-}
-
-module.exports = { LIMITS, limit, agentLimit, takeTavilySearch, takeTavilyExtract, tavilyExtractCount, statsIdAllowed, clientId, clientIp, normalize };
+module.exports = { LIMITS, limit, agentLimit, takeTavilySearch, takeTavilyExtract, tavilyExtractCount, clientId, clientIp, normalize };
 
 
 // Charge each outgoing Resend attempt. AI requests use the existing request guard.

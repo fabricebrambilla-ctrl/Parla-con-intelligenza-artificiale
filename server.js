@@ -13,8 +13,6 @@ const PAGE = require("./page-text.js");
 const { brazilianForms, toPortugal } = require("./pt-pt.js");
 // Test only: prints which pages were searched and read (never what the user said beyond the search query).
 const TRACE_RESEARCH = process.env.TRACE_RESEARCH === "1";
-const stats = require("./stats.js");
-const deviceStats = require("./device-stats.js");
 const INSTRUCTIONS = require("./instructions.js");
 const appCapabilities = require("./public/app-capabilities.js");
 const qa = require("./synthetic-qa.js");
@@ -143,7 +141,6 @@ function renderPage(name,org) {
         .replace('</main>','<form id="detailForm" hidden><label id="detailLabel" for="detailValue">Type your detail instead</label><input id="detailValue" autocomplete="off"><button>Use typed detail</button></form></main>')
         .replace('<script src="/app.js">','<script src="/member-details.js"></script><script src="/org-client.js"></script><script src="/app.js">');
     }
-    if (!org && name === "index" && req.method === "GET") stats.recordVisit();
     sendHtml(res, lang, html);
   };
 }
@@ -183,9 +180,6 @@ ${body}${pages === LEGAL.TERMS ? `\n    <p><a href="/privacy?lang=${lang}">${esc
   };
 }
 
-// Private usage statistics (beacons and the password-protected /stats page).
-app.use(stats.router);
-app.use(deviceStats.router);
 app.get("/instructions", renderLegal(INSTRUCTIONS));
 
 app.get("/", (req, res, next) => { if (privateAccess.allowed(req)) privateAccess.remember(res); next(); }, renderPage("index"));
@@ -223,7 +217,12 @@ app.get("/organizations", (req, res) => {
 });
 app.get("/index.html", (req, res) => res.redirect(301, "/"));
 app.get("/history.html", (req, res) => res.redirect(301, "/"));
-app.get("/health", (req, res) => res.status(200).send("ok"));
+// X-Commit says which version is deployed (Render sets RENDER_GIT_COMMIT).
+app.get("/health", (req, res) => {
+  const commit = String(process.env.RENDER_GIT_COMMIT || "");
+  if (/^[0-9a-f]{7,40}$/.test(commit)) res.set("X-Commit", commit.slice(0, 7));
+  res.status(200).send("ok");
+});
 app.use(express.static(PUBLIC, { index: false }));
 
 function pickLang(value) {
@@ -1164,16 +1163,6 @@ app.post("/api/chat", express.json({ limit: "200kb" }), limit({ requests: 1 }), 
   if (!history.some(m => m.role === "user") ||
       (req.body?.context !== undefined && typeof req.body.context !== "string")) {
     return res.status(400).json({ error: "bad request" });
-  }
-  // Daily integer only, once per submitted voice question. Provider/tool
-  // retries and the separate text API never pass this counting point.
-  // Flagged tests are excluded even without a QA budget header. This cannot
-  // establish whether an unflagged caller is human or deduplicate submissions.
-  if (history.at(-1)?.role === "user" && !qa.current() &&
-      req.get("x-qa-budget") === undefined &&
-      String(req.get("x-synthetic-test") || "").toLowerCase() !== "true") {
-    try { stats.recordQuestionSubmission(); }
-    catch { console.error("stats: question counter unavailable"); }
   }
   res.set({ "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" });
   const send = (obj) => res.write(JSON.stringify(qa.decorate(obj)) + "\n");

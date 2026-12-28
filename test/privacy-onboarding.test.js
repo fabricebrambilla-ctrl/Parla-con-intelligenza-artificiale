@@ -43,10 +43,10 @@ test("ending clears conversation memory; finishing a recording preserves existin
   vm.runInContext(app.slice(app.indexOf("  function finishRecording"),app.indexOf("  async function nothingHeard",app.indexOf("  function finishRecording"))),c);
   c.finishRecording();assert.equal(c.transcript.length,1);
 });
-test("all six notices name the Swiss operator and distinguish aggregate counts from API chat storage",()=>{
+test("all six notices name the Swiss operator and describe API chat storage, with no statistics",()=>{
   for(const lang of I.LANGS){
     const text=JSON.stringify(privacy[lang]);assert.match(text,/Fabrice Brambilla/);assert.match(text,/brambillafabrice@gmail.com/);
-    assert.match(text,/Europe\/Zurich/);assert.match(text,/24/);assert.ok(I.S[lang].aiDisclosure);
+    assert.doesNotMatch(text,/Europe\/Zurich/);assert.match(text,/24/);assert.ok(I.S[lang].aiDisclosure);
     assert.doesNotMatch(I.S[lang].greeting,/AI assistant/);
   }
   assert.doesNotMatch(app,/localStorage\.setItem\("anonId"|set\("anonId"/);

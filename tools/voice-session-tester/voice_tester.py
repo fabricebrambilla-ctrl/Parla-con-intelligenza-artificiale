@@ -534,7 +534,6 @@ def exercise(plan, args, folder, journal, rng, outcomes=None):
             frontend = client.call("/app.js", agent_id=identity)
             summary_supported = "/api/summary" in frontend.get("text", "")
             client.call("/health", agent_id=identity)
-            client.call("/api/stats/visit", agent_id=identity, body={"id": identity}, content_type="text/plain")
             pause(rng.uniform(3, 7), args)
             for conversation in agent["conversations"]:
                 cid = conversation["conversation_id"]

@@ -379,7 +379,6 @@ def do_visit(visit, args, client, folder, rng, clock, deadline, pool, pool_path,
     try:
         for path in ("/", "/health"):
             client.call(path, agent_id=identity)
-        client.call("/api/stats/visit", agent_id=identity, body={"id": identity}, content_type="text/plain")
         status = client.call("/api/limit", agent_id=identity, conversation_id=cid)
         if status.get("ok") is False:
             raise StopRun("Website unavailable or at its own limit.")
