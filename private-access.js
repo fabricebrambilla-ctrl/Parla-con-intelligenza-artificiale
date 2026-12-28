@@ -58,7 +58,7 @@ function remember(res) {
 // The private page itself, for its owner: the only page that offers the private app.
 const isPrivatePage = (req) => enabled && req.path === "/" + secretPath && allowed(req);
 
-function install(app, { page, lang, htmlLang, memory }) {
+function install(app, { page, lang, htmlLang, appName, memory }) {
   const url = "/" + secretPath;
   // Right address, password missing or too short: say so instead of a puzzling "Not found".
   if (pathOk && !enabled) {
@@ -101,8 +101,7 @@ function install(app, { page, lang, htmlLang, memory }) {
   app.get(url + "/app.webmanifest", (req, res) => {
     if (!allowed(req)) return res.status(404).type("text").send("Not found");
     const base = JSON.parse(fs.readFileSync(path.join(__dirname, "public", "manifest.webmanifest"), "utf8"));
-    const name = String(process.env.PRIVATE_NAME || "").trim().slice(0, 60);
-    res.type("application/manifest+json").send(JSON.stringify({ ...base, id: url, start_url: url, scope: url, ...(name ? { name, short_name: name } : {}) }));
+    res.type("application/manifest+json").send(JSON.stringify({ ...base, id: url, start_url: url, scope: url, name: appName(lang(req)), short_name: "Lilla" }));
   });
   // The account's memory, for whoever knows the password: GET shows it, PUT { "notes": [...] } replaces it.
   app.all(url + "/memory", express.json({ limit: "64kb" }), async (req, res) => {

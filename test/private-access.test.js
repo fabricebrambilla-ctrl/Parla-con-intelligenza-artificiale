@@ -53,7 +53,7 @@ before(async () => {
   }).listen(FAKE);
   server = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
     env: { ...process.env, NODE_ENV: "test", PORT: String(PORT), GROQ_API_KEY: "test", TAVILY_API_KEY: "", GROQ_BASE_URL: `http://127.0.0.1:${FAKE}/openai/v1`,
-      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, CLAUDE_EFFORT: "", PRIVATE_NAME: "Fixture <Name>", CLAUDE_MODEL: "", PRIVATE_DATABASE_URL: "", ORG_DATABASE_URL: "", DATABASE_URL: process.env.TEST_DATABASE_URL || "", REDIS_URL: "" },
+      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, CLAUDE_EFFORT: "", CLAUDE_MODEL: "", PRIVATE_DATABASE_URL: "", ORG_DATABASE_URL: "", DATABASE_URL: process.env.TEST_DATABASE_URL || "", REDIS_URL: "" },
   });
   server.stdout.on("data", (d) => { logs += d; }); server.stderr.on("data", (d) => { logs += d; });
   for (let i = 0; i < 80; i++) {
@@ -225,9 +225,9 @@ test("the private user's name is the heading, only after the password", async ()
   const c = "private_access=" + (await cookie()).split("private_access=")[1];
   for (const url of [SECRET, "/"]) {
     const page = await get(url, { Cookie: c });
-    assert.match(page, /<h1>Fixture &lt;Name&gt;<\/h1>\s*<p data-i18n="h1">[^<]+<\/p>/);
-    assert.equal(page.match(/<h1/g).length, 1);
-    assert.doesNotMatch(await get(url, {}), /Fixture/);
+    assert.match(page, /<h1 data-i18n="ownTitle">Lilla&#39;s personal Artificial Intelligence<\/h1>/);
+    assert.match(page, /<title data-i18n="ownTitle">Lilla&#39;s/);
+    assert.doesNotMatch(await get(url, {}), /Lilla/);
   }
 });
 
@@ -236,9 +236,9 @@ test("the private page has an app of its own, which opens there and is shown to 
   const at = BASE + SECRET + "/app.webmanifest";
   assert.equal((await fetch(at)).status, 404);
   const m = await (await fetch(at, { headers: { Cookie: c } })).json();
-  assert.deepEqual([m.id, m.start_url, m.scope, m.short_name, m.display], [SECRET, SECRET, SECRET, "Fixture <Name>", "standalone"]);
+  assert.deepEqual([m.id, m.start_url, m.scope, m.short_name, m.display], [SECRET, SECRET, SECRET, "Lilla", "standalone"]);
   const own = await (await fetch(BASE + SECRET + "?lang=it", { headers: { Cookie: c } })).text();
-  assert.match(own, /app\.webmanifest" crossorigin="use-credentials"/);
+  assert.match(own, /app\.webmanifest\?lang=it" crossorigin="use-credentials"/);
   assert.match(own, /id="installApp" type="button" data-i18n="createApp">Crea una app</);
   const home = await (await fetch(BASE + "/?lang=it")).text();
   assert.match(home, /href="\/manifest\.webmanifest"/);

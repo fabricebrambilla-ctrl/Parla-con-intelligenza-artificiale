@@ -90,6 +90,7 @@
   "ja": {
     "installLabel": "アプリをインストール",
     "createApp": "アプリを作成",
+    "ownTitle": "Lilla専用の人工知能",
     "speedLabel": "速度",
     "instructionsLink": "使い方",
     "pauseTouch": "メインボタンを使うか、一時停止と言ってください。",
@@ -170,6 +171,7 @@
   "en": {
     "installLabel": "Install the app",
     "createApp": "Create an app",
+    "ownTitle": "Lilla's personal Artificial Intelligence",
     "speedLabel": "Speed",
     "instructionsLink": "Instructions",
     "pauseTouch": "Use the main button or say pause.",
@@ -250,6 +252,7 @@
   "it": {
     "installLabel": "Installa l’app",
     "createApp": "Crea una app",
+    "ownTitle": "L'Intelligenza Artificiale personale di Lilla",
     "speedLabel": "Velocità",
     "instructionsLink": "Istruzioni",
     "pauseTouch": "Usa il pulsante principale o di’ pausa.",
@@ -330,6 +333,7 @@
   "fr": {
     "installLabel": "Installer l’application",
     "createApp": "Créer une application",
+    "ownTitle": "L'intelligence artificielle personnelle de Lilla",
     "speedLabel": "Vitesse",
     "instructionsLink": "Instructions",
     "pauseTouch": "Utilisez le bouton principal ou dites pause.",
@@ -410,6 +414,7 @@
   "bg": {
     "installLabel": "Инсталирай приложението",
     "createApp": "Създай приложение",
+    "ownTitle": "Личният изкуствен интелект на Lilla",
     "speedLabel": "Скорост",
     "instructionsLink": "Инструкции",
     "pauseTouch": "Използвайте главния бутон или кажете пауза.",
@@ -490,6 +495,7 @@
   "ru": {
     "installLabel": "Установить приложение",
     "createApp": "Создать приложение",
+    "ownTitle": "Личный искусственный интеллект Lilla",
     "speedLabel": "Скорость",
     "instructionsLink": "Инструкции",
     "pauseTouch": "Используйте главную кнопку или скажите пауза.",
@@ -570,6 +576,7 @@
   "zh": {
     "installLabel": "安装应用",
     "createApp": "创建应用",
+    "ownTitle": "Lilla 的个人人工智能",
     "speedLabel": "语速",
     "instructionsLink": "使用说明",
     "pauseTouch": "使用主按钮或说暂停。",
@@ -650,6 +657,7 @@
   "nl": {
     "installLabel": "App installeren",
     "createApp": "App maken",
+    "ownTitle": "De persoonlijke kunstmatige intelligentie van Lilla",
     "speedLabel": "Snelheid",
     "instructionsLink": "Instructies",
     "pauseTouch": "Gebruik de hoofdknop of zeg pauze.",
@@ -730,6 +738,7 @@
   "pt": {
     "installLabel": "Instalar a aplicação",
     "createApp": "Criar uma aplicação",
+    "ownTitle": "A inteligência artificial pessoal da Lilla",
     "speedLabel": "Velocidade",
     "instructionsLink": "Instruções",
     "pauseTouch": "Use o botão principal ou diga pausa.",
@@ -883,6 +892,7 @@
     "voiceHelpTouch": "Você pode dizer: repete, mudar de idioma, mostra a última resposta, trocar de microfone ou tchau. No celular, fones de ouvido podem ajudar a evitar que as vozes do leitor de tela e do assistente se sobreponham.",
     "installLabel": "Instalar o aplicativo",
     "createApp": "Criar um aplicativo",
+    "ownTitle": "A inteligência artificial pessoal da Lilla",
     "speedLabel": "Velocidade",
     "instructionsLink": "Instruções",
     "pauseTouch": "Use o botão principal ou diga pausa.",

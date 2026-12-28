@@ -143,16 +143,17 @@ function renderPage(name,org) {
         .replace('</main>','<form id="detailForm" hidden><label id="detailLabel" for="detailValue">Type your detail instead</label><input id="detailValue" autocomplete="off"><button>Use typed detail</button></form></main>')
         .replace('<script src="/app.js">','<script src="/member-details.js"></script><script src="/org-client.js"></script><script src="/app.js">');
     }
-    // The private user's own name is the heading, only after the password. It is set on Render: this code is public.
-    const owner = !org && name === "index" && privateAccess.allowed(req) && String(process.env.PRIVATE_NAME || "").trim().slice(0, 60);
-    if (!org && name === "index" && privateAccess.isPrivatePage(req)) {
-      // With the cookie, because only its owner may see this manifest.
-      html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', `<link rel="manifest" href="${req.path}/app.webmanifest" crossorigin="use-credentials">` +
-          (owner ? `\n  <meta name="apple-mobile-web-app-title" content="${escapeHtml(owner)}">` : ""))
-        .replace("<body ", "<body data-own-app ")
-        .replace(/data-i18n="installLabel" hidden>[^<]*</, `data-i18n="createApp">${escapeHtml(I18N.t(lang, "createApp"))}<`);
+    // After the password the page carries its user's name (the owner chose to keep it in the code).
+    if (!org && name === "index" && privateAccess.allowed(req)) {
+      const own = escapeHtml(I18N.t(lang, "ownTitle"));
+      html = html.replace(/data-i18n="(?:title|h1)">[^<]*</g, `data-i18n="ownTitle">${own}<`);
+      if (privateAccess.isPrivatePage(req)) {
+        // With the cookie, because only its owner may see this manifest.
+        html = html.replace('<link rel="manifest" href="/manifest.webmanifest">', `<link rel="manifest" href="${req.path}/app.webmanifest?lang=${lang}" crossorigin="use-credentials">\n  <meta name="apple-mobile-web-app-title" content="Lilla">`)
+          .replace("<body ", "<body data-own-app ")
+          .replace(/data-i18n="installLabel" hidden>[^<]*</, `data-i18n="createApp">${escapeHtml(I18N.t(lang, "createApp"))}<`);
+      }
     }
-    if (owner) html = html.replace(/<h1( data-i18n="h1")>(.*?)<\/h1>/, (_, attr, title) => `<h1>${escapeHtml(owner)}</h1>\n    <p${attr}>${title}</p>`);
     sendHtml(res, lang, html);
   };
 }
@@ -195,7 +196,7 @@ ${body}${pages === LEGAL.TERMS ? `\n    <p><a href="/privacy?lang=${lang}">${esc
 app.get("/instructions", renderLegal(INSTRUCTIONS));
 
 app.get("/", (req, res, next) => { if (privateAccess.allowed(req)) privateAccess.remember(res); next(); }, renderPage("index"));
-privateAccess.install(app, { memory: accountMemory, page: renderPage("index"), lang: requestLang, htmlLang: (l) => I18N.META[l].html });
+privateAccess.install(app, { memory: accountMemory, page: renderPage("index"), lang: requestLang, htmlLang: (l) => I18N.META[l].html, appName: (l) => I18N.t(l, "ownTitle") });
 // History is no longer saved; old links go to the main page.
 app.get("/history", (req, res) => res.redirect(301, I18N.LANGS.includes(req.query.lang) ? "/?lang=" + req.query.lang : "/"));
 app.get("/privacy", renderLegal(LEGAL.PRIVACY));

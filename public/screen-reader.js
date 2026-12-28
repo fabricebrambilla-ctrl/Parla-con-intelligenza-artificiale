@@ -29,7 +29,7 @@
     /^(?!.*\b(?:il|un|del|al|sul|quel|questo|the|a|an|this|that|which|what|where|quale|dove|come)\b)(?:\S+ ){1,5}(?:pulsante|button)$/
   ];
   // The page's own words that a screen reader reads out. Never button names: those are also voice commands.
-  var PAGE_KEYS = ["title", "h1", "help", "shortcutHelp", "paused", "micGuide", "micShort", "micGuideKeyboard", "pauseKey"];
+  var PAGE_KEYS = ["title", "h1", "ownTitle", "help", "shortcutHelp", "paused", "micGuide", "micShort", "micGuideKeyboard", "pauseKey"];
   var CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
   var WORD = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[^\P{L}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|\p{N}+/gu;
 
