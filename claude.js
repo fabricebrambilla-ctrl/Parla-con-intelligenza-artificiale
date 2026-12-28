@@ -4,8 +4,9 @@
 // The key stays on the server (CLAUDE_API_PAID_KEY, the name used on Render, or ANTHROPIC_API_KEY); public visitors never reach this file.
 const Anthropic = require("@anthropic-ai/sdk");
 
-const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-6";
-const EFFORT = ["low", "medium", "high"].includes(process.env.CLAUDE_EFFORT) ? process.env.CLAUDE_EFFORT : "medium";
+// The owner chose the cheapest Claude with web search, at low effort (2026-12-28).
+const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
+const EFFORT = ["low", "medium", "high"].includes(process.env.CLAUDE_EFFORT) ? process.env.CLAUDE_EFFORT : "low";
 const TIMEOUT_MS = 120000;
 const MAX_ROUNDS = 6;
 
@@ -52,12 +53,12 @@ async function answer({ system, messages: history, tools, runTool, stop = null, 
       output_config: { effort: EFFORT },
       cache_control: { type: "ephemeral" },
       // If a safety check declines a harmless question, Anthropic retries it on another Claude model.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      // Haiku does not support this.
+      ...(MODEL.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }),
       system: system + RULES,
       tools: [
-        { type: "web_search_20260318", name: "web_search", max_uses: 5 },
-        { type: "web_fetch_20260318", name: "web_fetch", max_uses: 4, max_content_tokens: 30000 },
+        { type: "web_search_20260318", name: "web_search", max_uses: 3 },
+        { type: "web_fetch_20260318", name: "web_fetch", max_uses: 3, max_content_tokens: 20000 }, // under 100,000 tokens: longer prompts cost five times more,
         ...tools,
       ],
       messages,

@@ -422,6 +422,8 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
+- 2026-12-28 (cheap model): the private page uses `claude-haiku-5-5` at low effort, up to 3 searches and 3 pages a question. `CLAUDE_MODEL` and `CLAUDE_EFFORT` on Render override it. Older entries that name Opus are history.
+- 2026-12-28 (screen reader filter): `public/screen-reader.js` removes from the transcribed speech what JAWS, NVDA or the browser said: Chromium's own microphone notices in ten languages, the page's own help texts, and typical Italian and English JAWS announcements. Only the person's words go to the AI; an answer cut off by such noise is said again once. Voice commands and button names are never removed (tested). Both AIs are also told to ignore such words. *Awaiting a real JAWS test.*
 - 2026-12-28 (account memory): the private user's notes are saved in PostgreSQL (`private-memory-store.js`, table `talk_private_memory`), the same on every device. Database address: `PRIVATE_DATABASE_URL`, else `ORG_DATABASE_URL`, else `DATABASE_URL`. While none is set or reachable, notes stay in the browser and join the account later. The logged-in user or owner can read or replace them at the private address + `/memory` (GET, PUT). `PRIVATE_ABOUT` was removed the same day. Never write the notes in this public repository. Test with `TEST_DATABASE_URL`.
 - 2026-12-28 (Claude key name): the key is read from `ANTHROPIC_API_KEY` or `CLAUDE_API_PAID_KEY` (the name the owner uses on Render).
 - 2026-12-28 (who answered): replies to the logged-in private user carry `answered_by`: the Claude model, or `free AI` and why Claude did not answer (key missing, or the error). Public replies never carry it.
@@ -578,6 +580,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (screen reader filter, cheap model): public/screen-reader.js, public/app.js, public/index.html, server.js, claude.js, tests.
+
 2026-12-28 (account memory): private-memory-store.js, profile-memory.js, server.js, claude.js, private-access.js, tests.
 
 2026-12-28 (owner's facts): profile-memory.js, test/private-access.test.js.
@@ -677,6 +681,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-28: Owner wants the cheapest Claude model that has web search, at low effort, on the private page. Also: what JAWS says must never be answered as if the person had said it; when both talk, keep only the person.
 
 2026-12-28 (account memory): Owner wants the private user's memory saved to that user's password-protected account, editable by the owner's assistant, not only in one browser.
 

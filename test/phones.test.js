@@ -8,7 +8,7 @@ function harness(touch=true){
  const doc={body:{setAttribute(){}},documentElement:{},hasFocus:()=>true,activeElement:null};
  const el=()=>({hidden:false,textContent:'unchanged',setAttribute(){events.push('attribute');},removeAttribute(){events.push('attribute');},focus(){events.push('focus');doc.activeElement=this;},contains:()=>false});
  const talkBtn=el(),endBtn=el(),lastBox=el(),lastBtn=el(),lastText=el(),copyStatus=el();doc.activeElement=talkBtn;
- const c=vm.createContext({C:require("../public/app-capabilities"),device:{},paused:false,continuous:false,speed:1,spokenEcho:"",echoUntil:0,mics:[],IS_TOUCH:touch,IS_IOS:false,active:true,session:1,state:'ready',talkLabel:true,pendingTalk:false,stream:{},rec:null,
+ const c=vm.createContext({SR:require("../public/screen-reader"),resaid:"",C:require("../public/app-capabilities"),device:{},paused:false,continuous:false,speed:1,spokenEcho:"",echoUntil:0,mics:[],IS_TOUCH:touch,IS_IOS:false,active:true,session:1,state:'ready',talkLabel:true,pendingTalk:false,stream:{},rec:null,
  document:doc,talkBtn,endBtn,lastBox,lastBtn,lastText,copyStatus,alertBox:el(),lastAnswer:'answer',navigator:{clipboard:{writeText:async()=>{}}},
  tt:k=>I.t('en',k),tk:k=>I.t('en',touch&&I.S.en[k+'Touch']?k+'Touch':k),set:(k,v)=>values[k]=v,
  performance:{now:()=>now},setTimeout:(fn,ms)=>{timers.push({fn,ms});},sounds:{turn:()=>events.push('tone')},buzz:()=>events.push('buzz'),

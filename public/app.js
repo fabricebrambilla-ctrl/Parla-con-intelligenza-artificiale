@@ -2,6 +2,7 @@
   "use strict";
   var I = window.I18N;
   var C = window.AppCapabilities;
+  var SR = window.ScreenReader;
   var $ = function (id) { return document.getElementById(id); };
 
   // iPhone/iPad (also iPadOS, which reports itself as a Mac with touch).
@@ -11,7 +12,7 @@
   var IS_TOUCH = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches);
 
   var device = C.detectDevice(navigator, IS_TOUCH);
-  var paused = false, continuous = false, speed = 1, spokenEcho = "", echoUntil = 0;
+  var paused = false, continuous = false, speed = 1, spokenEcho = "", echoUntil = 0, resaid = "";
 
   // ---------- storage (never required to work) ----------
   var member=window.orgClient, explanations={};
@@ -1163,6 +1164,17 @@
       if (my !== session) return;
       var text = String(r1.text || "").trim();
       if (performance.now() < echoUntil) text = C.stripEcho(text, spokenEcho);
+      if (!typed && text) {
+        text = SR.strip(text, I.S[lang]);
+        // Only the screen reader or the browser was talking. If it cut an answer off, say that answer again, once.
+        if (!text && echo && echo !== resaid) {
+          resaid = echo;
+          stopThinking();
+          await say(echo, echo === lastSaid ? lastSaidLang : lang);
+          if (my === session) goReady();
+          return;
+        }
+      }
       if (!text) { stopThinking(); return goReady(); }
       if(member)member.count("question");
       var cmd = voiceCommand(text);

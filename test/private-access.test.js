@@ -15,7 +15,7 @@ const text = (t) => ({ type: "text", text: t });
 function sse(res, { content, stop = "end_turn", container }) {
   res.writeHead(200, { "Content-Type": "text/event-stream" });
   const ev = (type, d) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...d })}\n\n`);
-  ev("message_start", { message: { id: "msg_1", type: "message", role: "assistant", model: "claude-opus-5-6", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } });
+  ev("message_start", { message: { id: "msg_1", type: "message", role: "assistant", model: "claude-haiku-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } });
   content.forEach((b, index) => {
     if (b.type === "text") {
       ev("content_block_start", { index, content_block: { type: "text", text: "" } });
@@ -124,9 +124,10 @@ test("the private user is answered by Claude, which searches the web itself", as
   assert.equal(out[1].text, "It is sunny in Milan.");
   assert.equal(groqModels.length, 0);
   const { body, beta } = claudeCalls[0];
-  assert.equal(body.model, "claude-opus-5-6");
-  assert.equal(body.fallbacks, "default");
-  assert.match(beta, /server-side-fallback-2026-07-01/);
+  assert.equal(body.model, "claude-haiku-5-5");
+  assert.equal(body.output_config.effort, "low");
+  assert.equal(body.fallbacks, undefined); // Haiku rejects it
+  assert.doesNotMatch(beta || "", /server-side-fallback/);
   assert.deepEqual(body.tools.slice(0, 2).map((t) => t.name), ["web_search", "web_fetch"]);
   assert.ok(!body.tools.some((t) => t.name === "read_page"));
   assert.equal(claudeCalls[1].body.container, "c1");
@@ -157,7 +158,7 @@ test("Claude's notes about the private user go to Claude only and come back chan
   ];
   const c = await cookie(), memory = ["Fixture note about opera"];
   const out = (await chat("I play the piano", { cookie: c, memory })).at(-1);
-  assert.equal(out.answered_by, "claude-opus-5-6");
+  assert.equal(out.answered_by, "claude-haiku-5-5");
   assert.deepEqual(out.memory, ["Fixture note about opera", "Plays the piano"]);
   assert.match(claudeCalls[0].body.system, /Fixture note about opera/);
   assert.equal((await chat("Hi", { cookie: c, memory })).at(-1).memory, undefined);

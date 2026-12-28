@@ -46,7 +46,7 @@ test("a question carries the notes, and the changed notes are kept even if the u
     const store = { privateMemory: '["Likes jazz"]' }, sent = [], errors = [];
     const c = vm.createContext({
       member: null, session: 1, lang: "en", device: {}, context: "", transcript: [], mics: [], readingPage: null, echoUntil: 0, state: "processing",
-      pendingTalk: false, failures: 0, explanations: {}, lastSaid: "", lastSaidLang: "", performance, C: {}, I: { LANGS: ["en"] }, PAGE_COMMANDS: {},
+      pendingTalk: false, failures: 0, explanations: {}, lastSaid: "", lastSaidLang: "", performance, C: {}, SR: { strip: (t) => t }, resaid: "", I: { LANGS: ["en"], S: {} }, PAGE_COMMANDS: {},
       get: (k) => store[k] ?? null, set: (k, v) => { store[k] = v; }, localStorage: { removeItem: (k) => { delete store[k]; } },
       setState() {}, startThinking() {}, stopThinking() {}, voiceCommand: () => null, isGoodbye: () => false, goReady() {}, rememberAnswer() {},
       say: async () => false, tt: (k) => k, tk: (k) => k, endConversation() {}, fail: (e) => errors.push(e),
