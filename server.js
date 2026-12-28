@@ -1308,7 +1308,7 @@ async function selfCheck() {
   console.log("check: Fish Audio key " + (process.env.FISH_API_KEY
     ? "is set: natural AI voice in all supported languages" + (fishVoice("en") || process.env.FISH_VOICE_IT ? "" : " (no FISH_VOICE chosen, using Fish Audio's default)")
     : (TTS_ENABLED ? "is missing: natural AI voice in English only (Groq Orpheus), device voice for the other languages" : "is missing: device voice for all languages")));
-  console.log("check: private speech recognition: " + (assembly.enabled() ? "AssemblyAI, then Groq" : "Groq (ASSEMBLYAI_API_KEY is not set)"));
+  console.log("check: private speech recognition: " + (assembly.enabled() ? `AssemblyAI (${assembly.count()} different keys, in order), then Groq` : "Groq (ASSEMBLYAI_API_KEY is not set)"));
   console.log("check: private page " + (!privateAccess.enabled ? "is off" : claude.enabled()
     ? `is on, answered by ${claude.MODEL} (${claude.EFFORT} effort)` : "is on, but CLAUDE_API_PAID_KEY is missing: the free AI answers there"));
   if (!process.env.OWNER_NAME || !process.env.OWNER_EMAIL) {

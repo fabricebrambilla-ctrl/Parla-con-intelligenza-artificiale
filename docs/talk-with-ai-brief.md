@@ -587,6 +587,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (AssemblyAI keys in order): the owner says all five accounts are paid, so assembly.js uses `ASSEMBLYAI_API_KEY1` to `5` in order, moving on when one is refused (401, 402, 403, 429), then Groq.
+
 2026-12-28 (AssemblyAI key name): assembly.js also reads `ASSEMBLYAI_API_KEY1`, the owner's name on Render; private replies say which service heard them (`heard_by`).
 
 2026-12-28 (AssemblyAI option): assembly.js, server.js, legal.js, tests.
