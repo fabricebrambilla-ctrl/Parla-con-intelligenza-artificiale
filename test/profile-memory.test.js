@@ -66,3 +66,16 @@ test("a question carries the notes, and the changed notes are kept even if the u
     assert.deepEqual(errors, []);
   }
 });
+
+test("when the account's database cannot be reached the caller hears about it, and the next try starts afresh", async () => {
+  const { createStore } = require("../private-memory-store.js");
+  let up = false, tries = 0;
+  const store = createStore(() => ({ query: async (q) => {
+    if (/CREATE/.test(q)) { tries++; if (!up) throw new Error("down"); return {}; }
+    return { rows: [{ notes: ["a"] }] };
+  } }));
+  await assert.rejects(store.load([]));
+  up = true;
+  assert.deepEqual(await store.load([]), ["a"]);
+  assert.equal(tries, 2);
+});

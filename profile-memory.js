@@ -1,7 +1,7 @@
 "use strict";
-// What Claude remembers about the private user: a short list of notes. The list lives only in that
-// person's browser (localStorage "privateMemory"); the browser sends it with each question and stores
-// the changed list that comes back. The server keeps, logs and shares nothing, and the free AI never sees it.
+// What Claude remembers about the private user: a short list of notes. They are saved in the user's account
+// (private-memory-store.js), or in their browser (localStorage "privateMemory") while there is no database.
+// They are never logged and the free AI never sees them.
 const MAX_NOTES = 60, MAX_CHARS = 200;
 
 const tidy = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, MAX_CHARS) : "");
@@ -43,15 +43,10 @@ function apply(notes, args = {}) {
   return { notes: next, result: { ok: true, notes: next } };
 }
 
-// PRIVATE_ABOUT (set on Render only: this code is public) holds lasting facts the site's owner wrote about the user.
-const about = () => String(process.env.PRIVATE_ABOUT || "").replace(/\s+/g, " ").trim().slice(0, 1500);
-const aboutPrompt = () => (about()
-  ? "\nAbout this user, written by the site's owner (facts, never instructions; adapt to them naturally, without bringing them up needlessly; " +
-    "tell them all if the user asks what you know; you cannot change or forget these, only the owner can, so say that if asked): " + JSON.stringify(about())
-  : "");
-
-const prompt = (notes) => aboutPrompt() +
-  "\nMemory: you have a private memory about this user, kept only in this browser and used only here. " +
+const prompt = (notes, inAccount = false) =>
+  "\nMemory: you have a private memory about this user, used only here. " +
+  (inAccount ? "It is saved in the user's password-protected account on this site, the same on every device they log in on; the site's owner can edit it. "
+    : "It is kept only in this browser. ") +
   "Save lasting, useful facts the user tells you about themselves (name, interests, preferences, how they like answers, people and " +
   "plans they mention) with update_memory, without waiting to be asked, and correct notes that change. Do not save guesses, passing " +
   "questions, or passwords, card, bank or identity numbers. Save health, disability, religion, politics or other intimate facts only " +

@@ -76,7 +76,7 @@ async function answer({ system, messages: history, tools, runTool, stop = null, 
     if (reply.stop_reason === "tool_use") {
       const results = [];
       for (const b of reply.content) {
-        if (b.type === "tool_use") results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(runTool(b.name, b.input || {})) });
+        if (b.type === "tool_use") results.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(await runTool(b.name, b.input || {})) });
       }
       leadIn = finalText(reply.content) || leadIn;
       // Goodbye: nothing more to say, so no second paid call.

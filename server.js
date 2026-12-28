@@ -19,6 +19,7 @@ const qa = require("./synthetic-qa.js");
 const claude = require("./claude.js");
 const privateAccess = require("./private-access.js");
 const profileMemory = require("./profile-memory.js");
+const accountMemory = require("./private-memory-store.js");
 const { ProviderKeys } = require("./provider-keys.js");
 const groqKeys = new ProviderKeys(["GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEY_3"]);
 const tavilyKeys = new ProviderKeys(["TAVILY_API_KEY", "TAVILY_API_KEY_3"]);
@@ -184,7 +185,7 @@ ${body}${pages === LEGAL.TERMS ? `\n    <p><a href="/privacy?lang=${lang}">${esc
 app.get("/instructions", renderLegal(INSTRUCTIONS));
 
 app.get("/", (req, res, next) => { if (privateAccess.allowed(req)) privateAccess.remember(res); next(); }, renderPage("index"));
-privateAccess.install(app, { page: renderPage("index"), lang: requestLang, htmlLang: (l) => I18N.META[l].html });
+privateAccess.install(app, { memory: accountMemory, page: renderPage("index"), lang: requestLang, htmlLang: (l) => I18N.META[l].html });
 // History is no longer saved; old links go to the main page.
 app.get("/history", (req, res) => res.redirect(301, I18N.LANGS.includes(req.query.lang) ? "/?lang=" + req.query.lang : "/"));
 app.get("/privacy", renderLegal(LEGAL.PRIVACY));
@@ -900,14 +901,18 @@ async function runChat(options) {
 
 // One turn answered by Claude, for the private user only. Claude does its own searching and reading.
 async function claudeTurn({ lang, context, history, state, device, stop, onSearching, memory }) {
-  let notes = profileMemory.clean(memory), remembered = false;
+  let notes = profileMemory.clean(memory), remembered = false, inAccount = false;
+  if (accountMemory.configured()) {
+    // If the account cannot be reached, the browser keeps the notes for now.
+    try { notes = await accountMemory.load(notes); inAccount = true; } catch { console.error("private memory: account unavailable"); }
+  }
   let end = false, farewell = "", box = "", command = null, explanation = null;
   let system = systemPrompt(lang, context);
   if (state) system += "\nUser settings (data): " + JSON.stringify(state).slice(0, 1000);
   if (device) system += "\n" + appCapabilities.description(device);
-  system += profileMemory.prompt(notes) + `If asked which AI you are: Claude, made by Anthropic (model ${claude.MODEL}).\n`;
+  system += profileMemory.prompt(notes, inAccount) + `If asked which AI you are: Claude, made by Anthropic (model ${claude.MODEL}).\n`;
   const own = TOOLS.map((t) => t.function).filter((f) => !["web_search", "read_page"].includes(f.name));
-  const runTool = (name, args) => {
+  const runTool = async (name, args) => {
     if (name === "end_conversation") {
       end = true;
       farewell = forSpeech(args.farewell) || I18N.t(lang, "farewell");
@@ -931,7 +936,9 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
     }
     if (name === "read_reference") return { text: references.read(args.topic, args.detailed === true) };
     if (name === "update_memory") {
-      const change = profileMemory.apply(notes, args);
+      let change;
+      try { change = inAccount ? await accountMemory.change((saved) => profileMemory.apply(saved, args)) : profileMemory.apply(notes, args); }
+      catch { return { error: "The memory could not be saved. Tell the user it was not saved." }; }
       notes = change.notes;
       if (change.result.ok) remembered = true;
       return change.result;
@@ -946,7 +953,7 @@ async function claudeTurn({ lang, context, history, state, device, stop, onSearc
     done: () => end,
   });
   if (reply.refused) return { text: privateAccess.text(lang).refused, end: false };
-  return { text: forSpeech(reply.text) || farewell, end, ...(box ? { box } : {}), ...(command ? { command } : {}), ...(explanation ? { explanation } : {}), ...(remembered ? { memory: notes } : {}) };
+  return { text: forSpeech(reply.text) || farewell, end, ...(box ? { box } : {}), ...(command ? { command } : {}), ...(explanation ? { explanation } : {}), ...(inAccount ? { memory: [] } : remembered ? { memory: notes } : {}) }; // [] clears the browser copy: the account has it
 }
 
 // One assistant turn, shared by the voice site and the agent API.

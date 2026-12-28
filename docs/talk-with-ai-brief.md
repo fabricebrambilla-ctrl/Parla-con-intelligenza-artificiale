@@ -422,7 +422,7 @@ Also: iPhone Safari + VoiceOver. And ask the owner's aunt to test before public 
 
 ### Current state of the code (keep this up to date)
 
-- 2026-12-28 (owner's facts): optional `PRIVATE_ABOUT` on Render (up to 1500 characters) tells Claude lasting facts about the private user, on every device. Claude only, never the free AI. Never write those facts in this public repository.
+- 2026-12-28 (account memory): the private user's notes are saved in PostgreSQL (`private-memory-store.js`, table `talk_private_memory`), the same on every device. Database address: `PRIVATE_DATABASE_URL`, else `ORG_DATABASE_URL`, else `DATABASE_URL`. While none is set or reachable, notes stay in the browser and join the account later. The logged-in user or owner can read or replace them at the private address + `/memory` (GET, PUT). `PRIVATE_ABOUT` was removed the same day. Never write the notes in this public repository. Test with `TEST_DATABASE_URL`.
 - 2026-12-28 (Claude key name): the key is read from `ANTHROPIC_API_KEY` or `CLAUDE_API_PAID_KEY` (the name the owner uses on Render).
 - 2026-12-28 (who answered): replies to the logged-in private user carry `answered_by`: the Claude model, or `free AI` and why Claude did not answer (key missing, or the error). Public replies never carry it.
 - 2026-12-28 (private memory): on the private page Claude keeps up to 60 short notes about its user (`profile-memory.js`, tool `update_memory`: save, replace, forget, forget_all). The notes live only in that browser (`localStorage` key `privateMemory`), travel with each question and are used only when Claude answers: no server storage, never given to the free AI. Clearing the browser's site data deletes them and another device starts empty. The password page says so in ten languages. Tested with stand-ins only. This is the one exception to the no-history rule; conversations themselves are still not saved.
@@ -578,6 +578,8 @@ Deviations from this brief (decided with the owner, see §13):
 
 ### Change log (add an entry after every push to `main`)
 
+2026-12-28 (account memory): private-memory-store.js, profile-memory.js, server.js, claude.js, private-access.js, tests.
+
 2026-12-28 (owner's facts): profile-memory.js, test/private-access.test.js.
 
 2026-12-28 (Claude key name): claude.js, server.js, test/private-setup.test.js.
@@ -675,6 +677,8 @@ Deviations from this brief (decided with the owner, see §13):
 ---
 
 ## 13. User preferences (newest first; these override the rest of the brief)
+
+2026-12-28 (account memory): Owner wants the private user's memory saved to that user's password-protected account, editable by the owner's assistant, not only in one browser.
 
 2026-12-28 (private memory): Owner wants the AI on the private page to keep a private profile of its one user, as Claude's own memory does. Only that user gets it, and only that user gets the Claude key.
 

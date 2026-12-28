@@ -53,7 +53,7 @@ before(async () => {
   }).listen(FAKE);
   server = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
     env: { ...process.env, NODE_ENV: "test", PORT: String(PORT), GROQ_API_KEY: "test", TAVILY_API_KEY: "", GROQ_BASE_URL: `http://127.0.0.1:${FAKE}/openai/v1`,
-      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, PRIVATE_ABOUT: "Fixture fact from the owner", DATABASE_URL: "", REDIS_URL: "" },
+      ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://127.0.0.1:${FAKE}`, PRIVATE_PATH: SECRET, PRIVATE_PASSWORD: PASSWORD, PRIVATE_DATABASE_URL: "", ORG_DATABASE_URL: "", DATABASE_URL: process.env.TEST_DATABASE_URL || "", REDIS_URL: "" },
   });
   server.stdout.on("data", (d) => { logs += d; }); server.stderr.on("data", (d) => { logs += d; });
   for (let i = 0; i < 80; i++) {
@@ -149,7 +149,7 @@ test("Claude can use the text box, and goodbye ends without a second paid call",
   assert.equal(claudeCalls.length, 1);
 });
 
-test("Claude's notes about the private user go to Claude only and come back changed", async () => {
+test("Claude's notes about the private user go to Claude only and come back changed", { skip: !!process.env.TEST_DATABASE_URL && "covered by the account test" }, async () => {
   script = [
     { stop: "tool_use", content: [{ type: "tool_use", id: "m1", name: "update_memory", input: { action: "save", text: "Plays the piano" } }] },
     { content: [text("I will remember that.")] },
@@ -160,14 +160,30 @@ test("Claude's notes about the private user go to Claude only and come back chan
   assert.equal(out.answered_by, "claude-opus-5-6");
   assert.deepEqual(out.memory, ["Fixture note about opera", "Plays the piano"]);
   assert.match(claudeCalls[0].body.system, /Fixture note about opera/);
-  assert.match(claudeCalls[0].body.system, /Fixture fact from the owner/);
   assert.equal((await chat("Hi", { cookie: c, memory })).at(-1).memory, undefined);
   groqRaw = "";
   await chat("Hi", { cookie: c, memory }); // Claude is down: the free AI answers
   const visitor = (await chat("Hi", { memory })).at(-1);
   assert.equal(visitor.memory, undefined);
-  assert.ok(groqRaw.length > 0 && !groqRaw.includes("Fixture note") && !groqRaw.includes("Fixture fact"));
+  assert.ok(groqRaw.length > 0 && !groqRaw.includes("Fixture note"));
   assert.ok(!logs.includes("Fixture note"));
+});
+
+test("with a database the notes live in the account, on every device, and can be edited", { skip: !process.env.TEST_DATABASE_URL && "needs TEST_DATABASE_URL" }, async () => {
+  const c = await cookie(), at = BASE + SECRET + "/memory";
+  const put = (notes, headers = { Cookie: c }) => fetch(at, { method: "PUT", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify({ notes }) });
+  assert.equal((await put(["x"], {})).status, 401);
+  assert.deepEqual(await (await put(["Fixture one"])).json(), { notes: ["Fixture one"] });
+  script = [
+    { stop: "tool_use", content: [{ type: "tool_use", id: "m1", name: "update_memory", input: { action: "save", text: "Plays the piano" } }] },
+    { content: [text("Saved.")] }, { content: [text("Hello.")] },
+  ];
+  const out = (await chat("I play the piano", { cookie: c, memory: ["Kept in the browser before"] })).at(-1);
+  assert.deepEqual(out.memory, []); // the browser drops its copy
+  await chat("Hi", { cookie: c }); // another device, with nothing stored
+  assert.match(claudeCalls.at(-1).body.system, /Fixture one.*Kept in the browser before.*Plays the piano/);
+  assert.deepEqual((await (await fetch(at, { headers: { Cookie: c } })).json()).notes, ["Fixture one", "Kept in the browser before", "Plays the piano"]);
+  assert.deepEqual((await (await put([])).json()).notes, []);
 });
 
 test("without credit the free AI answers; a refusal is not passed on to it", async () => {
